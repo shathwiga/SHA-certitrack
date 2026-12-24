@@ -8,7 +8,7 @@ Mini project built with **Node.js + Express + EJS + SQLite + Bootstrap 5**. No R
 
 ## 1. Features
 
-- **Student**: self-register, login, apply for a certificate (type + reason), printable **A4 slip with QR**, courier-style **live timeline** (Clerk / HOD / Principal / Ready / Collected) that refreshes every 5 seconds without reloading the page, in-app notification with the exact Ready message **`vandhu vaangikonga`**.
+- **Student**: self-register, login, apply for a certificate (type + reason), printable **A4 slip with QR**, courier-style **live timeline** (Clerk / HOD / Principal / Ready / Collected) that refreshes every 5 seconds without reloading the page, in-app notification with the Ready message **`Your certificate is ready. Please come and collect it.`**.
 - **Clerk**: sees `SUBMITTED` files (and `Ready` files waiting for collection), camera scan page (`html5-qrcode`) + manual request ID entry, Approve / Reject with reason, mark `Ready` files as **Collected**.
 - **HOD**: approves / rejects `CLERK_APPROVED` files **of their own department only** (queues, dashboards, review pages and scan lookups are all filtered).
 - **Principal**: approves / rejects `HOD_APPROVED` files.
@@ -128,7 +128,7 @@ The automated suite uses **temporary SQLite databases** (never your real `data/c
 
 - `tests/stage-rules.test.js` — request creation/token, student isolation, stage rules, skipped stages, double approval, HOD department isolation, mandatory rejection reasons, terminal states, collection rules, admin cannot approve, queues, scan receipts, public token lookup, admin counts/averages, stuck list, CSV escaping, IST formatting.
 - `tests/reminders.test.js` — reminder recipients per stage, stage moves reset cooldown, 24-hour dedupe, terminal states never reminded, admins still reminded when a department has no HOD.
-- `tests/http-security.test.js` — real Express app on a random port: guest redirects, CSRF rejection on forms and scanner fetch, login for every role, cross-role 403 matrix, student registration validation and bcrypt hashing, student data isolation (404), public verify valid/invalid, full workflow through Clerk → HOD (CSE only) → Principal → Ready, exact `vandhu vaangikonga` notification, Clerk QR collection, admin dashboard/chart data/filters/CSV/read-only view, staff management with disable + re-enable, self-disable guard, admin backdate + reminder run, notification privacy, logout cookie clearing, 413 oversized body, malformed IDs.
+- `tests/http-security.test.js` — real Express app on a random port: guest redirects, CSRF rejection on forms and scanner fetch, login for every role, cross-role 403 matrix, student registration validation and bcrypt hashing, student data isolation (404), public verify valid/invalid, full workflow through Clerk → HOD (CSE only) → Principal → Ready, exact English Ready notification (`Your certificate is ready. Please come and collect it.`), Clerk QR collection, admin dashboard/chart data/filters/CSV/read-only view, staff management with disable + re-enable, self-disable guard, admin backdate + reminder run, notification privacy, logout cookie clearing, 413 oversized body, malformed IDs.
 
 Useful helper for reminder demos in cmd/CI:
 
@@ -149,7 +149,7 @@ Tip: use a phone/another browser profile or incognito window for the public page
 3. You land on the **printable A4 slip**. It contains your details, request number, and a QR code whose link starts with `PUBLIC_URL`.
    Click **Print A4 Slip** (or `Ctrl+P`) — the navbar, buttons and footer are hidden on print; only the slip prints.
 4. Open **My Requests → View live status**. The courier timeline has 5 steps: Clerk, HOD, Principal, Ready, Collected. It refreshes every 5 seconds automatically (no page reload) and times are in **IST**.
-5. When the Principal approves, the page shows **"Your certificate is Ready!"** with **`vandhu vaangikonga`**, and the bell icon shows an unread notification.
+5. When the Principal approves, the page shows **"Your certificate is Ready!"** with **"Your certificate is ready. Please come and collect it."**, and the bell icon shows an unread notification.
 
 ### B. Clerk flow
 
@@ -168,7 +168,7 @@ Tip: use a phone/another browser profile or incognito window for the public page
 ### D. Principal flow
 
 1. Login as `principal` → dashboard lists `HOD_APPROVED` files.
-2. Approve → `Ready` (student is notified with `vandhu vaangikonga`), or Reject with reason.
+2. Approve → `Ready` (student is notified with **"Your certificate is ready. Please come and collect it."**), or Reject with reason.
 
 ### E. Admin flow
 
@@ -269,7 +269,7 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 - [ ] Tunnel is running (`Registered tunnel connection`).
 - [ ] Login as each role once to check the dashboards.
 - [ ] Student request → slip QR uses the `https://...trycloudflare.com` link → print works.
-- [ ] Clerk → HOD (own dept) → Principal → Ready → student sees `vandhu vaangikonga` → Clerk marks Collected.
+- [ ] Clerk → HOD (own dept) → Principal → Ready → student sees "Your certificate is ready. Please come and collect it." → Clerk marks Collected.
 - [ ] Public verify works on a phone without login; invalid token shows the not-found page.
 - [ ] Admin dashboard chart, filters, CSV, backdate + Run reminder check now, bell notification.
 

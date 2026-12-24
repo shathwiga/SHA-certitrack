@@ -253,7 +253,7 @@ test('stages cannot be skipped and double approval is blocked', () => {
   );
 });
 
-test('Ready sends the exact student notification message "vandhu vaangikonga"', () => {
+test('Ready sends the exact student notification message "Your certificate is ready. Please come and collect it."', () => {
   const request = newRequest(A.student1);
   const ready = approveThreeStages(request);
 
@@ -264,11 +264,11 @@ test('Ready sends the exact student notification message "vandhu vaangikonga"', 
   assert.equal(readyNote.user_id, A.student1.id);
   assert.equal(readyNote.type, 'STATUS_UPDATE');
   assert.equal(readyNote.message, READY_MESSAGE);
-  assert.equal(readyNote.message, 'vandhu vaangikonga');
+  assert.equal(readyNote.message, 'Your certificate is ready. Please come and collect it.');
 
   const payload = requestService.buildStatusPayload(ready, historyFor(request.id));
   assert.equal(payload.statusLabel, 'Ready');
-  assert.equal(payload.readyMessage, 'vandhu vaangikonga');
+  assert.equal(payload.readyMessage, 'Your certificate is ready. Please come and collect it.');
   assert.equal(payload.isTerminal, false);
 
   const timeline = payload.timeline;

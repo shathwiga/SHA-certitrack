@@ -326,7 +326,7 @@ All remaining steps were built in one go on user request. Final behaviour where 
 
 - **Public QR URL**: `${PUBLIC_URL}/scan/${qr_token}` (not `/verify/<token>`). Public routes are `/scan` (camera + manual token) and `/scan/:token`. Invalid tokens return 404 with a friendly page. `PUBLIC_URL` comes from `.env` (default `http://localhost:3000`).
 - **Reminder job**: `node-cron` schedule from `REMINDER_CRON` (default `0 * * * *`, hourly) plus one run at server start. Threshold uses `STUCK_DAYS` from `.env` (default 3). Stuck stages are `SUBMITTED`, `CLERK_APPROVED`, `HOD_APPROVED`, and `PRINCIPAL_APPROVED` (Ready -> clerks + admins). Dedupe is **once per 24 hours per request** (`last_reminded_at`), reset on every stage move. Recipients: responsible desk's active staff (Clerk / HOD of the request department / Principal / Clerk for Ready) + all active admins; if a department has no HOD, admins still get it.
-- **Ready notification**: exact student message `vandhu vaangikonga` (title "Certificate is Ready").
+- **Ready notification**: exact English student message `Your certificate is ready. Please come and collect it.` (title "Certificate is Ready").
 - **History actions**: `SUBMIT`, `APPROVE`, `REJECT`, `COLLECT`, and `SCAN` (staff desk receipt; does not change status). `request_history.action` CHECK includes `SCAN`.
 - **Student timeline**: courier-style steps `Clerk, HOD, Principal, Ready, Collected`; live page polls `/student/requests/:id/status` every 5 seconds; all times displayed in IST; terminal requests stop polling.
 - **A4 slip**: printable slip at `/student/requests/:id/slip` with QR image, student details and request number; print CSS hides nav/footer/buttons.

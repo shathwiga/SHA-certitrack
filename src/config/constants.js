@@ -113,7 +113,7 @@ const NOTIFICATION_TYPES = Object.freeze({
   REMINDER: 'REMINDER',
 });
 
-const READY_MESSAGE = 'vandhu vaangikonga';
+const READY_MESSAGE = 'Your certificate is ready. Please come and collect it.';
 
 module.exports = {
   ROLES,

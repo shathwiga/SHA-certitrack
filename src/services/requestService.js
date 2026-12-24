@@ -418,7 +418,7 @@ function getNotificationContent(nextStatus, requestNo, rejectionReason) {
     case STATUSES.PRINCIPAL_APPROVED:
       return {
         title: 'Certificate is Ready',
-        message: READY_MESSAGE, // exact message requested: "vandhu vaangikonga"
+        message: READY_MESSAGE, // exact message requested: "Your certificate is ready. Please come and collect it."
       };
     case STATUSES.REJECTED:
       return {

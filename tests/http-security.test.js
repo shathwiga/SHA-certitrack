@@ -722,7 +722,7 @@ test('HOD validates rejection reason, approves own department only, principal ma
   const status = await getStudentStatus(requestId, session.student1.client);
   assert.equal(status.status, 'PRINCIPAL_APPROVED');
   assert.equal(status.statusLabel, 'Ready');
-  assert.equal(status.readyMessage, 'vandhu vaangikonga');
+  assert.equal(status.readyMessage, 'Your certificate is ready. Please come and collect it.');
   assert.equal(status.isTerminal, false);
   assert.equal(status.timeline.find((n) => n.key === 'ready').state, 'done');
   assert.equal(status.timeline.find((n) => n.key === 'collected').state, 'pending');
@@ -747,14 +747,14 @@ test('student page, bell and notifications show the exact Ready message', async 
   const s = session.student1;
   const detail = await s.client.get(`/student/requests/${requestId}`);
   assert.equal(detail.status, 200);
-  assert.match(detail.text, /vandhu vaangikonga/);
+  assert.match(detail.text, /Your certificate is ready\. Please come and collect it\./);
   assert.match(detail.text, /Your certificate is Ready!/);
   assert.match(detail.text, /data-initial-terminal="false"/);
 
   const notifications = await s.client.get('/notifications');
   assert.equal(notifications.status, 200);
   assert.match(notifications.text, /Certificate is Ready/);
-  assert.match(notifications.text, /vandhu vaangikonga/);
+  assert.match(notifications.text, /Your certificate is ready\. Please come and collect it\./);
   assert.match(notifications.text, /Moved to HOD/);
   assert.match(notifications.text, /Moved to Principal/);
 
@@ -768,7 +768,7 @@ test('student page, bell and notifications show the exact Ready message', async 
     .prepare("SELECT * FROM notifications WHERE request_id = ? AND title = 'Certificate is Ready'")
     .get(requestId);
   assert.ok(readyNote);
-  assert.equal(readyNote.message, 'vandhu vaangikonga');
+  assert.equal(readyNote.message, 'Your certificate is ready. Please come and collect it.');
   assert.equal(readyNote.user_id, seeded.accounts.student1.id);
 });
 
