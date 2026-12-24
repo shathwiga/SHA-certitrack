@@ -6,6 +6,7 @@ node_modules/
 .env.*
 !.env.example
 .demo-credentials.txt
+.chat-summary.md
 
 # Logs and local tools
 logs/
