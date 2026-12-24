@@ -1,0 +1,245 @@
+<%- include('partials/header') %>
+
+<!-- Hero -->
+<section class="ct-hero">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill ct-eyebrow mb-3">QR-based certificate tracking</span>
+        <h1 class="display-4 fw-bold lh-sm mb-3 ct-hero-title">
+          Every certificate, <span class="ct-text-gradient">tracked clearly</span> from request to collection.
+        </h1>
+        <p class="lead text-secondary mb-4">
+          CertiTrack helps students, clerks, HODs and the principal move certificate requests through one transparent digital flow &mdash; with a unique QR pass for every request.
+        </p>
+
+        <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
+          <a href="#how-it-works" class="btn btn-primary btn-lg px-4">See how it works</a>
+          <a href="#certificates" class="btn btn-outline-primary btn-lg px-4">View certificates</a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 small">
+          <span class="ct-chip">No app install</span>
+          <span class="ct-chip">Scan with phone camera</span>
+          <span class="ct-chip">Live status</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <!-- A visual sample of what a request timeline looks like -->
+        <div class="card ct-track-card shadow-lg">
+          <div class="card-body p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+              <div>
+                <div class="small text-uppercase text-secondary fw-semibold ct-label">Sample request</div>
+                <h2 class="h5 fw-bold mb-1">Bonafide Certificate</h2>
+                <div class="small text-secondary">CERT-2026-0001 &middot; CSE</div>
+              </div>
+              <span class="ct-status-pill">Ready</span>
+            </div>
+
+            <ol class="ct-steps list-unstyled mb-4">
+              <li class="ct-step is-done">
+                <span class="ct-step-dot" aria-hidden="true">&#10003;</span>
+                <span class="ct-step-title">Submitted</span>
+                <span class="ct-step-meta">Student &middot; request created</span>
+              </li>
+              <li class="ct-step is-done">
+                <span class="ct-step-dot" aria-hidden="true">&#10003;</span>
+                <span class="ct-step-title">Clerk Approved</span>
+                <span class="ct-step-meta">Clerk &middot; details verified</span>
+              </li>
+              <li class="ct-step is-done">
+                <span class="ct-step-dot" aria-hidden="true">&#10003;</span>
+                <span class="ct-step-title">HOD Approved</span>
+                <span class="ct-step-meta">HOD &middot; CSE department</span>
+              </li>
+              <li class="ct-step is-current">
+                <span class="ct-step-dot" aria-hidden="true">4</span>
+                <span class="ct-step-title">Ready</span>
+                <span class="ct-step-meta">Principal &middot; final approval done</span>
+              </li>
+              <li class="ct-step is-pending">
+                <span class="ct-step-dot" aria-hidden="true">5</span>
+                <span class="ct-step-title">Collected</span>
+                <span class="ct-step-meta">Clerk &middot; QR scan at the counter</span>
+              </li>
+            </ol>
+
+            <div class="ct-track-note d-flex align-items-center gap-3 p-3 rounded-3">
+              <span class="ct-icon-badge" aria-hidden="true">QR</span>
+              <div>
+                <div class="fw-semibold small">Public QR verification</div>
+                <div class="small text-secondary">Anyone who scans the QR pass sees the live status &mdash; no login needed.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick facts -->
+<section class="pb-4 pb-lg-5">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="ct-fact h-100">
+          <span class="ct-fact-num" aria-hidden="true">5</span>
+          <div>
+            <div class="ct-fact-title">Roles, one clear flow</div>
+            <div class="ct-fact-text">Student, Clerk, HOD, Principal and Admin.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ct-fact h-100">
+          <span class="ct-fact-num" aria-hidden="true">3</span>
+          <div>
+            <div class="ct-fact-title">Certificate types</div>
+            <div class="ct-fact-text">Bonafide, Transfer Certificate and Course Completion.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ct-fact h-100">
+          <span class="ct-fact-num" aria-hidden="true">1</span>
+          <div>
+            <div class="ct-fact-title">Unique QR pass</div>
+            <div class="ct-fact-text">Every request gets its own random, unguessable token.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how-it-works" class="py-5 ct-section-alt">
+  <div class="container">
+    <div class="text-center mx-auto mb-5 ct-section-head">
+      <span class="ct-kicker">Simple workflow</span>
+      <h2 class="fw-bold ct-section-title mb-2">One request, five clear stages</h2>
+      <p class="text-secondary mb-0">Only the role responsible for the current stage can move the request forward.</p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-4">
+      <% steps.forEach((step, index) => { %>
+        <div class="col">
+          <div class="card ct-step-card h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="ct-step-num" aria-hidden="true"><%= index + 1 %></span>
+                <span class="badge rounded-pill ct-role-badge"><%= step.owner %></span>
+              </div>
+              <h3 class="h6 fw-bold mb-2"><%= step.title %></h3>
+              <p class="small text-secondary mb-0"><%= step.text %></p>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="ct-note mt-4 d-flex gap-3 align-items-start">
+      <span class="ct-note-mark" aria-hidden="true">!</span>
+      <div>
+        <strong>Reject with a reason.</strong>
+        Clerk, HOD or Principal can reject a request at their own stage, but a clear reason is always required. If a request stays still for 3 days, the responsible staff and admin get a reminder.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Certificates -->
+<section id="certificates" class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5 ct-section-head">
+      <span class="ct-kicker">What you can request</span>
+      <h2 class="fw-bold ct-section-title mb-2">Three certificate types</h2>
+      <p class="text-secondary mb-0">Each request follows the same transparent tracking flow.</p>
+    </div>
+
+    <div class="row g-4">
+      <% const certTones = ['', 'is-teal', 'is-amber']; %>
+      <% certificates.forEach((cert, index) => { %>
+        <div class="col-md-4">
+          <div class="card ct-cert-card h-100">
+            <div class="card-body p-4">
+              <span class="ct-cert-icon <%= certTones[index] || '' %>" aria-hidden="true"><%= cert.code %></span>
+              <h3 class="h5 fw-bold mt-4 mb-2"><%= cert.title %></h3>
+              <p class="text-secondary mb-0"><%= cert.text %></p>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Roles -->
+<section id="roles" class="py-5 ct-section-alt">
+  <div class="container">
+    <div class="text-center mx-auto mb-5 ct-section-head">
+      <span class="ct-kicker">Who does what</span>
+      <h2 class="fw-bold ct-section-title mb-2">Five roles, each with a clear job</h2>
+      <p class="text-secondary mb-0">Permissions are checked on the server, not just hidden in the browser.</p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
+      <% roles.forEach((role) => { %>
+        <div class="col">
+          <div class="ct-role-card h-100 p-4">
+            <span class="ct-role-code" aria-hidden="true"><%= role.code %></span>
+            <h3 class="h6 fw-bold mt-3 mb-2"><%= role.title %></h3>
+            <p class="small text-secondary mb-0"><%= role.text %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- QR verification callout -->
+<section class="py-5">
+  <div class="container">
+    <div class="ct-cta p-4 p-md-5">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6">
+          <span class="badge rounded-pill ct-cta-badge mb-3">One QR pass</span>
+          <h2 class="fw-bold text-white mb-3 ct-section-title">One scan tells the whole story.</h2>
+          <p class="mb-0 ct-cta-text">
+            Every certificate request gets a unique QR token. The student shows the QR pass at the counter, the clerk scans it to confirm collection, and anyone can verify the current status from a phone browser.
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <div class="ct-verify-box">
+            <div class="ct-verify-step mb-3">
+              <span class="ct-verify-num" aria-hidden="true">1</span>
+              <div>
+                <div class="fw-semibold">Scan the QR pass</div>
+                <div class="small ct-cta-text-muted">Opens the public verification page on any phone.</div>
+              </div>
+            </div>
+            <div class="ct-verify-step mb-3">
+              <span class="ct-verify-num" aria-hidden="true">2</span>
+              <div>
+                <div class="fw-semibold">See the live status</div>
+                <div class="small ct-cta-text-muted">Submitted, Clerk Approved, HOD Approved, Ready or Collected.</div>
+              </div>
+            </div>
+            <div class="ct-verify-step">
+              <span class="ct-verify-num" aria-hidden="true">3</span>
+              <div>
+                <div class="fw-semibold">No login needed</div>
+                <div class="small ct-cta-text-muted">The unguessable token keeps other requests private.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

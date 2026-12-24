@@ -1,0 +1,544 @@
+/* CertiTrack custom styles (Bootstrap 5 handles the layout grid). */
+
+:root {
+  --ct-navy: #101d4a;
+  --ct-blue: #2248c7;
+  --ct-blue-dark: #1a39a3;
+  --ct-teal: #0e9f8e;
+  --ct-ink: #17213a;
+  --ct-muted: #5c6a82;
+  --ct-soft: #f2f6fd;
+  --ct-line: #e3e9f4;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ct-ink);
+  background-color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn-primary {
+  --bs-btn-bg: var(--ct-blue);
+  --bs-btn-border-color: var(--ct-blue);
+  --bs-btn-hover-bg: var(--ct-blue-dark);
+  --bs-btn-hover-border-color: var(--ct-blue-dark);
+  --bs-btn-active-bg: var(--ct-blue-dark);
+  --bs-btn-active-border-color: var(--ct-blue-dark);
+  --bs-btn-disabled-bg: var(--ct-blue);
+  --bs-btn-disabled-border-color: var(--ct-blue);
+  --bs-btn-focus-shadow-rgb: 34, 72, 199;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ct-blue);
+  --bs-btn-border-color: var(--ct-blue);
+  --bs-btn-hover-bg: var(--ct-blue);
+  --bs-btn-hover-border-color: var(--ct-blue);
+  --bs-btn-active-bg: var(--ct-blue-dark);
+  --bs-btn-active-border-color: var(--ct-blue-dark);
+  --bs-btn-focus-shadow-rgb: 34, 72, 199;
+}
+
+/* ---------- Navbar ---------- */
+
+.ct-navbar {
+  background: linear-gradient(120deg, #0f1c47 0%, #1b3a9e 100%);
+}
+
+.ct-navbar .navbar-brand {
+  letter-spacing: -0.02em;
+  font-size: 1.2rem;
+}
+
+.ct-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 500;
+}
+
+.ct-navbar .nav-link:hover,
+.ct-navbar .nav-link:focus {
+  color: #ffffff;
+}
+
+.ct-navbar .nav-link.active {
+  color: #ffffff;
+}
+
+.ct-nav-disabled {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.ct-brand-mark {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, #2dd4bf, #67e8f9);
+  color: #0b1c45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.ct-skip-link {
+  position: absolute;
+  z-index: 1100;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: var(--ct-navy);
+  box-shadow: 0 6px 18px rgba(16, 29, 74, 0.2);
+  font-weight: 600;
+}
+
+/* ---------- Hero ---------- */
+
+.ct-hero {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(45, 212, 191, 0.16), transparent 34%),
+    radial-gradient(circle at 6% 24%, rgba(34, 72, 199, 0.1), transparent 30%),
+    linear-gradient(180deg, #f7faff 0%, #ffffff 100%);
+}
+
+.ct-eyebrow {
+  background-color: #e2f6f3;
+  color: #0a6f65;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.5em 0.95em;
+  white-space: normal;
+  text-align: left;
+}
+
+.ct-hero-title {
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  letter-spacing: -0.03em;
+}
+
+.ct-text-gradient {
+  background: linear-gradient(120deg, #2248c7, #0e9f8e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ct-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid var(--ct-line);
+  color: #43516a;
+  font-weight: 500;
+}
+
+/* ---------- Sample tracking card ---------- */
+
+.ct-track-card {
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 0;
+  border-top: 6px solid var(--ct-teal);
+  border-radius: 1.35rem;
+}
+
+.ct-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+.ct-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.ct-steps {
+  margin: 0;
+  padding: 0;
+}
+
+.ct-step {
+  position: relative;
+  padding: 0 0 1.2rem 2.6rem;
+}
+
+.ct-step:last-child {
+  padding-bottom: 0;
+}
+
+.ct-step::before {
+  content: "";
+  position: absolute;
+  left: 0.78rem;
+  top: 1.65rem;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--ct-line);
+}
+
+.ct-step:last-child::before {
+  display: none;
+}
+
+.ct-step.is-done::before {
+  background-color: #99e0d6;
+}
+
+.ct-step-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: #eef2f8;
+  color: #7b879d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--ct-line);
+}
+
+.ct-step.is-done .ct-step-dot {
+  background-color: var(--ct-teal);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px var(--ct-teal);
+}
+
+.ct-step.is-current .ct-step-dot {
+  background-color: var(--ct-blue);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(34, 72, 199, 0.16);
+}
+
+.ct-step-title {
+  display: block;
+  font-weight: 650;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.ct-step.is-current .ct-step-title {
+  color: var(--ct-blue);
+}
+
+.ct-step.is-pending .ct-step-title {
+  color: #6b7890;
+}
+
+.ct-step-meta {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.8rem;
+  color: var(--ct-muted);
+}
+
+.ct-track-note {
+  background-color: var(--ct-soft);
+  border: 1px solid var(--ct-line);
+}
+
+.ct-icon-badge {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background-color: #ffffff;
+  border: 1px solid var(--ct-line);
+  color: var(--ct-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Quick facts ---------- */
+
+.ct-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--ct-line);
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(16, 29, 74, 0.04);
+}
+
+.ct-fact-num {
+  flex: 0 0 auto;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.85rem;
+  background-color: #eef4ff;
+  color: var(--ct-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ct-fact-title {
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+
+.ct-fact-text {
+  font-size: 0.82rem;
+  color: var(--ct-muted);
+}
+
+/* ---------- Sections ---------- */
+
+.ct-section-alt {
+  background: linear-gradient(180deg, #f7faff 0%, #f2f6fd 100%);
+}
+
+.ct-section-head {
+  max-width: 620px;
+}
+
+.ct-kicker {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ct-teal);
+}
+
+.ct-section-title {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Workflow step cards ---------- */
+
+.ct-step-card {
+  border: 1px solid var(--ct-line);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(16, 29, 74, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ct-step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(16, 29, 74, 0.1);
+}
+
+.ct-step-num {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ct-blue);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ct-role-badge {
+  background-color: #e2f6f3;
+  color: #0a6f65;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.ct-note {
+  padding: 0.95rem 1.1rem;
+  border: 1px solid #f5e1ae;
+  border-radius: 1rem;
+  background-color: #fff8e6;
+  color: #6b4e12;
+  font-size: 0.9rem;
+}
+
+.ct-note-mark {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background-color: #f2c14e;
+  color: #4a3508;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* ---------- Certificate cards ---------- */
+
+.ct-cert-card {
+  border: 1px solid var(--ct-line);
+  border-radius: 1.15rem;
+  box-shadow: 0 10px 30px rgba(16, 29, 74, 0.05);
+}
+
+.ct-cert-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2248c7, #4f79f2);
+}
+
+.ct-cert-icon.is-teal {
+  background: linear-gradient(135deg, #0e9f8e, #2dd4bf);
+}
+
+.ct-cert-icon.is-amber {
+  background: linear-gradient(135deg, #c2760a, #f0b23f);
+}
+
+/* ---------- Role cards ---------- */
+
+.ct-role-card {
+  border: 1px solid var(--ct-line);
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 8px 22px rgba(16, 29, 74, 0.04);
+}
+
+.ct-role-code {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background-color: #eef4ff;
+  color: var(--ct-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+/* ---------- QR callout ---------- */
+
+.ct-cta {
+  border-radius: 1.4rem;
+  background: linear-gradient(120deg, #101d4a 0%, #1d3ea6 60%, #0e9f8e 140%);
+}
+
+.ct-cta-badge {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #d7fbf6;
+  font-weight: 600;
+  padding: 0.45em 0.9em;
+}
+
+.ct-cta-text {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ct-verify-box {
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 1rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.ct-verify-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ct-verify-num {
+  flex: 0 0 auto;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ct-cta-text-muted {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* ---------- Footer & errors ---------- */
+
+.ct-footer {
+  background-color: #0c173c;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ct-error-wrap {
+  max-width: 640px;
+}
+
+.ct-error-code {
+  font-size: clamp(5rem, 18vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: #dbe6fb;
+}
+
+/* ---------- Larger screens ---------- */
+
+@media (min-width: 992px) {
+  .ct-hero {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  .ct-track-card {
+    margin-right: 0;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ct-step-card {
+    transition: none;
+  }
+
+  .ct-step-card:hover {
+    transform: none;
+  }
+}

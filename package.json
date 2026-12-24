@@ -1,0 +1,25 @@
+{
+  "name": "certitrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CertiTrack - QR-based college certificate tracking system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.4",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "html5-qrcode": "^2.3.9",
+    "node-cron": "^4.6.1",
+    "qrcode": "^1.5.4"
+  }
+}
