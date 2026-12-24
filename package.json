@@ -2,7 +2,7 @@
   "name": "certitrack",
   "version": "1.0.0",
   "private": true,
-  "description": "CertiTrack - QR-based college certificate tracking system",
+  "description": "SHA CertiTrack - QR-based college certificate tracking system",
   "main": "server.js",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",

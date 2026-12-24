@@ -173,7 +173,7 @@ test('guest pages load and unknown URLs return a friendly 404', async () => {
 
   const home = await client.get('/');
   assert.equal(home.status, 200);
-  assert.match(home.text, /CertiTrack/);
+  assert.match(home.text, /SHA CertiTrack/);
 
   // Security headers
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
@@ -209,7 +209,7 @@ test('guest pages load and unknown URLs return a friendly 404', async () => {
 
   const login = await client.get('/login');
   assert.equal(login.status, 200);
-  assert.match(login.text, /Login to CertiTrack/);
+  assert.match(login.text, /Login to SHA CertiTrack/);
 
   const register = await client.get('/register');
   assert.equal(register.status, 200);

@@ -1,4 +1,4 @@
-# CertiTrack - Project Spec & Build Plan
+# SHA CertiTrack - Project Spec & Build Plan
 
 > Single source of truth for this repository. Read this file fully before changing anything.
 
@@ -22,7 +22,7 @@ Also:
 
 ## Project Overview
 
-**CertiTrack** is a QR-based college certificate tracking system. A student submits a certificate request, and the request moves through clerk, HOD, and principal approval. Each request gets one random unguessable QR token. Scanning the QR opens a public verification page showing the live status. When the certificate is ready, the student shows the QR pass at the counter and the clerk marks it as collected.
+**SHA CertiTrack** is a QR-based college certificate tracking system. A student submits a certificate request, and the request moves through clerk, HOD, and principal approval. Each request gets one random unguessable QR token. Scanning the QR opens a public verification page showing the live status. When the certificate is ready, the student shows the QR pass at the counter and the clerk marks it as collected.
 
 ## Tech Stack (fixed)
 
@@ -104,7 +104,7 @@ SUBMITTED -> CLERK_APPROVED -> HOD_APPROVED -> PRINCIPAL_APPROVED (shown as "Rea
 ## Folder Structure
 
 ```text
-CertiTrack/
+SHA CertiTrack/
 ├─ AGENTS.md                 # this spec + plan + progress
 ├─ package.json
 ├─ package-lock.json

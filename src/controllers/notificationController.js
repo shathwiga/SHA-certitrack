@@ -8,7 +8,7 @@ const HttpError = require('../utils/httpError');
 function list(req, res) {
   const notifications = notificationService.listForUser(req.user.id);
   res.render('notifications', {
-    title: 'Notifications | CertiTrack',
+    title: 'Notifications | SHA CertiTrack',
     notifications,
   });
 }

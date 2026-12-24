@@ -1,4 +1,4 @@
--- CertiTrack database schema (SQLite)
+-- SHA CertiTrack database schema (SQLite)
 -- All timestamps are stored as ISO 8601 UTC strings, for example 2026-12-24T10:30:00.000Z.
 
 PRAGMA foreign_keys = ON;

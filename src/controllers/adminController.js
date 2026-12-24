@@ -56,7 +56,7 @@ function dashboard(req, res) {
   const activeRequests = requestService.getActiveRequestsForDemo();
 
   res.render('admin/dashboard', {
-    title: 'Admin Dashboard | CertiTrack',
+    title: 'Admin Dashboard | SHA CertiTrack',
     counts,
     chart: {
       labels: waitAverages.map((item) => item.label),
@@ -131,7 +131,7 @@ function requestDetail(req, res, next) {
     const timeline = requestService.buildTimeline(request, history);
 
     return res.render('admin/request-detail', {
-      title: `${request.request_no} | Admin | CertiTrack`,
+      title: `${request.request_no} | Admin | SHA CertiTrack`,
       request,
       history,
       timeline,
@@ -163,14 +163,14 @@ function valuesFromStaff(staff) {
 
 function staffList(req, res) {
   res.render('admin/staff-list', {
-    title: 'Staff Accounts | CertiTrack',
+    title: 'Staff Accounts | SHA CertiTrack',
     staffMembers: userService.listStaff(),
   });
 }
 
 function newStaffForm(req, res) {
   res.render('admin/staff-form', {
-    title: 'Add Staff Account | CertiTrack',
+    title: 'Add Staff Account | SHA CertiTrack',
     mode: 'create',
     staff: null,
     values: { name: '', email: '', role: 'clerk', departmentId: '' },
@@ -201,7 +201,7 @@ function createStaff(req, res, next) {
   } catch (err) {
     if (err instanceof HttpError && err.status === 400) {
       return res.status(400).render('admin/staff-form', {
-        title: 'Add Staff Account | CertiTrack',
+        title: 'Add Staff Account | SHA CertiTrack',
         mode: 'create',
         staff: null,
         values,
@@ -220,7 +220,7 @@ function editStaffForm(req, res, next) {
     const staff = userService.getStaffById(staffId);
 
     return res.render('admin/staff-form', {
-      title: `Edit ${staff.name} | CertiTrack`,
+      title: `Edit ${staff.name} | SHA CertiTrack`,
       mode: 'edit',
       staff,
       values: valuesFromStaff(staff),
@@ -271,7 +271,7 @@ function updateStaff(req, res, next) {
         return next(lookupErr);
       }
       return res.status(400).render('admin/staff-form', {
-        title: `Edit ${existingStaff.name} | CertiTrack`,
+        title: `Edit ${existingStaff.name} | SHA CertiTrack`,
         mode: 'edit',
         staff: existingStaff,
         values,

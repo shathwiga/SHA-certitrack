@@ -79,7 +79,7 @@ const roles = [
 
 function home(req, res) {
   res.render('home', {
-    title: 'CertiTrack | QR-based Certificate Tracking',
+    title: 'SHA CertiTrack | QR-based Certificate Tracking',
     steps,
     certificates,
     roles,
@@ -96,13 +96,13 @@ function scanPage(req, res) {
       return res.redirect(`/scan/${encodeURIComponent(token)}`);
     }
     return res.status(404).render('public/scan-invalid', {
-      title: 'Invalid QR Code | CertiTrack',
-      manualError: 'That token does not look like a valid CertiTrack QR token.',
+      title: 'Invalid QR Code | SHA CertiTrack',
+      manualError: 'That token does not look like a valid SHA CertiTrack QR token.',
     });
   }
 
   return res.render('public/scan', {
-    title: 'Scan QR Pass | CertiTrack',
+    title: 'Scan QR Pass | SHA CertiTrack',
     pageScripts: ['/vendor/html5-qrcode/html5-qrcode.min.js', '/js/public-scanner.js'],
   });
 }
@@ -113,7 +113,7 @@ function scanResult(req, res) {
 
   if (!request) {
     return res.status(404).render('public/scan-invalid', {
-      title: 'Invalid QR Code | CertiTrack',
+      title: 'Invalid QR Code | SHA CertiTrack',
       manualError: '',
     });
   }
@@ -123,7 +123,7 @@ function scanResult(req, res) {
   const verifiedAt = formatIST(new Date());
 
   return res.render('public/scan-result', {
-    title: `${request.request_no} | CertiTrack Verification`,
+    title: `${request.request_no} | SHA CertiTrack Verification`,
     request,
     timeline,
     verifiedAt,

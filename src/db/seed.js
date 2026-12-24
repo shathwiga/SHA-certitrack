@@ -72,7 +72,7 @@ try {
   throw err;
 }
 
-console.log('CertiTrack seed finished.');
+console.log('SHA CertiTrack seed finished.');
 console.log(`Database: ${DB_PATH}`);
 console.log(`Departments ready: ${DEMO_DEPARTMENTS.map((d) => d.code).join(', ')}`);
 console.log(`Accounts created (${created.length}): ${created.join(', ') || 'none'}`);

@@ -10,14 +10,14 @@ const { parseId } = require('../utils/validation');
 function dashboard(req, res) {
   const pending = requestService.getStaffPendingRequests(req.user);
   res.render('staff/dashboard', {
-    title: `${ROLE_LABELS[req.user.role]} Dashboard | CertiTrack`,
+    title: `${ROLE_LABELS[req.user.role]} Dashboard | SHA CertiTrack`,
     pending,
   });
 }
 
 function scanPage(req, res) {
   res.render('staff/scan', {
-    title: 'Scan QR / Enter Request ID | CertiTrack',
+    title: 'Scan QR / Enter Request ID | SHA CertiTrack',
     pageScripts: ['/vendor/html5-qrcode/html5-qrcode.min.js', '/js/scanner.js'],
   });
 }
@@ -65,7 +65,7 @@ function review(req, res, next) {
     const actions = requestService.getAllowedActions(request, req.user);
 
     return res.render('staff/review', {
-      title: `${request.request_no} | ${ROLE_LABELS[req.user.role]} | CertiTrack`,
+      title: `${request.request_no} | ${ROLE_LABELS[req.user.role]} | SHA CertiTrack`,
       request,
       history,
       timeline,

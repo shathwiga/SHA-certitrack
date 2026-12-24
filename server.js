@@ -1,4 +1,4 @@
-// Entry point: starts the CertiTrack web server, the hourly reminder scheduler,
+// Entry point: starts the SHA CertiTrack web server, the hourly reminder scheduler,
 // and runs one reminder check immediately at startup.
 
 const { loadEnv } = require('./src/config/loadEnv');
@@ -10,7 +10,7 @@ const { DB_PATH } = require('./src/db/connection');
 const { startReminderJob } = require('./src/jobs/reminderJob');
 
 const server = app.listen(config.PORT, () => {
-  console.log(`CertiTrack is running at http://localhost:${config.PORT}`);
+  console.log(`SHA CertiTrack is running at http://localhost:${config.PORT}`);
   console.log(`Public URL used in QR codes: ${config.PUBLIC_URL}`);
   console.log(`Session cookie secure mode: ${config.COOKIE_SECURE}`);
   console.log(`SQLite database: ${DB_PATH}`);

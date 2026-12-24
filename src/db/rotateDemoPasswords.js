@@ -78,7 +78,7 @@ try {
 }
 
 const lines = [
-  'CertiTrack - rotated demo credentials (DO NOT COMMIT)',
+  'SHA CertiTrack - rotated demo credentials (DO NOT COMMIT)',
   `Generated: ${new Date().toISOString()}`,
   `Database: ${DB_PATH}`,
   `Env file: ${ENV_PATH}${fs.existsSync(ENV_PATH) ? '' : ' (not created yet)'}`,

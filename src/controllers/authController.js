@@ -27,7 +27,7 @@ function loginPage(req, res) {
     return res.redirect(ROLE_HOME[req.user.role]);
   }
   return res.render('auth/login', {
-    title: 'Login | CertiTrack',
+    title: 'Login | SHA CertiTrack',
     email: '',
     formError: null,
   });
@@ -39,7 +39,7 @@ function login(req, res, next) {
 
   if (!email || !password) {
     return res.status(400).render('auth/login', {
-      title: 'Login | CertiTrack',
+      title: 'Login | SHA CertiTrack',
       email,
       formError: 'Please enter your email and password.',
     });
@@ -52,7 +52,7 @@ function login(req, res, next) {
         ? 'Your account is disabled. Please contact the admin.'
         : 'Invalid email or password.';
     return res.status(401).render('auth/login', {
-      title: 'Login | CertiTrack',
+      title: 'Login | SHA CertiTrack',
       email,
       formError: message,
     });
@@ -79,7 +79,7 @@ function registerPage(req, res) {
     return res.redirect(ROLE_HOME[req.user.role]);
   }
   return res.render('auth/register', {
-    title: 'Student Registration | CertiTrack',
+    title: 'Student Registration | SHA CertiTrack',
     departments: userService.listDepartments(),
     formError: null,
     values: {},
@@ -109,7 +109,7 @@ function register(req, res, next) {
   } catch (err) {
     if (err instanceof HttpError && err.status === 400) {
       return res.status(400).render('auth/register', {
-        title: 'Student Registration | CertiTrack',
+        title: 'Student Registration | SHA CertiTrack',
         departments: userService.listDepartments(),
         formError: err.message,
         values,

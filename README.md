@@ -1,4 +1,4 @@
-# CertiTrack
+# SHA CertiTrack
 
 **QR-based college certificate tracking system** — a student submits a certificate request, the file moves through **Clerk → HOD → Principal → Ready**, and the student collects it by showing a QR pass at the counter. Anyone can scan the QR (no login) to see the live status.
 
@@ -278,7 +278,7 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 ## 7. Project structure
 
 ```text
-CertiTrack/
+SHA CertiTrack/
 ├─ AGENTS.md                  # spec + build plan + progress
 ├─ README.md
 ├─ package.json

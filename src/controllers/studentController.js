@@ -21,14 +21,14 @@ function certificateTypeOptions() {
 function dashboard(req, res) {
   const requests = requestService.listRequestsForStudent(req.user.id);
   res.render('student/dashboard', {
-    title: 'My Requests | CertiTrack',
+    title: 'My Requests | SHA CertiTrack',
     requests,
   });
 }
 
 function newRequestForm(req, res) {
   res.render('student/new-request', {
-    title: 'New Certificate Request | CertiTrack',
+    title: 'New Certificate Request | SHA CertiTrack',
     certificateTypes: certificateTypeOptions(),
     formError: null,
     values: { certificateType: '', purpose: '' },
@@ -51,7 +51,7 @@ function createRequest(req, res, next) {
   } catch (err) {
     if (err instanceof HttpError && err.status === 400) {
       return res.status(400).render('student/new-request', {
-        title: 'New Certificate Request | CertiTrack',
+        title: 'New Certificate Request | SHA CertiTrack',
         certificateTypes: certificateTypeOptions(),
         formError: err.message,
         values,
@@ -70,7 +70,7 @@ async function requestDetail(req, res) {
   const qrDataUrl = await qrService.generateQrDataUrl(scanUrl);
 
   res.render('student/request-detail', {
-    title: `${request.request_no} | CertiTrack`,
+    title: `${request.request_no} | SHA CertiTrack`,
     request,
     history,
     timeline: statusPayload.timeline,
@@ -90,7 +90,7 @@ async function requestSlip(req, res) {
   const qrDataUrl = await qrService.generateQrDataUrl(scanUrl);
 
   res.render('student/request-slip', {
-    title: `A4 Slip ${request.request_no} | CertiTrack`,
+    title: `A4 Slip ${request.request_no} | SHA CertiTrack`,
     request,
     scanUrl,
     qrDataUrl,

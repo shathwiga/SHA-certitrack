@@ -199,7 +199,7 @@ app.use((err, req, res, next) => {
   };
 
   return res.status(status).render('errors/error', {
-    title: `${headings[status] || 'Error'} | CertiTrack`,
+    title: `${headings[status] || 'Error'} | SHA CertiTrack`,
     status,
     heading: headings[status] || 'Something Went Wrong',
     message,

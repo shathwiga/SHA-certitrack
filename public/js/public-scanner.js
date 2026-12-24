@@ -48,7 +48,7 @@
         if (navigating) return;
         var token = tokenFromScan(decodedText);
         if (!token) {
-          showMessage('That QR code is not a CertiTrack pass. Scan the QR printed on the certificate slip.', 'warning');
+          showMessage('That QR code is not a SHA CertiTrack pass. Scan the QR printed on the certificate slip.', 'warning');
           return;
         }
         navigating = true;
