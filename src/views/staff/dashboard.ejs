@@ -1,0 +1,130 @@
+<%- include('../partials/header') %>
+
+<%
+  const nowMs = Date.now();
+  const stuckLimitMs = (typeof stuckDays !== 'undefined' ? stuckDays : 3) * 24 * 60 * 60 * 1000;
+  const role = currentUser.role;
+  const heading = role === 'clerk'
+    ? 'Files waiting at the Clerk desk'
+    : (role === 'hod' ? 'Requests waiting for HOD approval' : 'Requests waiting for Principal approval');
+  const subHeading = role === 'clerk'
+    ? 'Verify new SUBMITTED requests and mark Ready requests as Collected after scanning the QR pass.'
+    : (role === 'hod'
+      ? 'Showing only requests from your department: ' + currentUser.department_code + ' - ' + currentUser.department_name + '.'
+      : 'Give the final approval. When you approve, the student is notified that the certificate is Ready.');
+%>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <%- include('../partials/alerts') %>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="ct-kicker"><%= roleLabels[role] %> dashboard</span>
+        <h1 class="h2 fw-bold mt-2 mb-1"><%= heading %></h1>
+        <p class="text-secondary mb-0"><%= subHeading %></p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-self-start align-self-md-auto">
+        <a href="<%= staffBase %>/scan" class="btn btn-primary btn-lg px-4">Scan QR Pass</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Pending at your desk</div>
+            <div class="ct-stat-value"><%= pending.length %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Stuck (&ge; <%= typeof stuckDays !== 'undefined' ? stuckDays : 3 %> days)</div>
+            <div class="ct-stat-value text-danger">
+              <%= pending.filter(function (r) { return nowMs - new Date(r.last_action_at).getTime() >= stuckLimitMs; }).length %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body d-flex align-items-center justify-content-between gap-3">
+            <div>
+              <div class="ct-stat-label">Quick actions</div>
+              <div class="small text-secondary">Scan a student QR pass to open a file and record that it reached your desk. Works on localhost or HTTPS.</div>
+            </div>
+            <a href="<%= staffBase %>/scan" class="btn btn-outline-primary text-nowrap">Open Scanner</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card ct-panel shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 fw-bold mb-0">Pending Files</h2>
+        <span class="small text-secondary">Oldest waiting files first</span>
+      </div>
+
+      <% if (pending.length === 0) { %>
+        <div class="card-body text-center py-5">
+          <div class="ct-empty-icon mx-auto mb-3" aria-hidden="true">OK</div>
+          <h3 class="h5 fw-bold">All clear at your desk</h3>
+          <p class="text-secondary mb-0">There are no pending files for you right now. New requests will appear here automatically.</p>
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 ct-table">
+            <thead>
+              <tr>
+                <th scope="col">Request No</th>
+                <th scope="col">Student</th>
+                <th scope="col" class="d-none d-md-table-cell">Dept</th>
+                <th scope="col" class="d-none d-lg-table-cell">Certificate</th>
+                <th scope="col">Status</th>
+                <th scope="col">Waiting since (IST)</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% pending.forEach(function (item) {
+                   const waitMs = Math.max(0, nowMs - new Date(item.last_action_at).getTime());
+                   const waitDays = Math.floor(waitMs / (24 * 60 * 60 * 1000));
+                   const isStuck = waitMs >= stuckLimitMs;
+              %>
+                <tr class="<%= isStuck ? 'ct-row-stuck' : '' %>">
+                  <td>
+                    <a href="<%= staffBase %>/requests/<%= item.id %>" class="fw-semibold text-decoration-none"><%= item.request_no %></a>
+                  </td>
+                  <td>
+                    <div><%= item.student_name %></div>
+                    <div class="small text-secondary"><%= item.student_roll_no %></div>
+                  </td>
+                  <td class="d-none d-md-table-cell"><%= item.department_code %></td>
+                  <td class="d-none d-lg-table-cell"><%= certificateTypeLabels[item.certificate_type] || item.certificate_type %></td>
+                  <td><%- include('../partials/status-badge', { status: item.status }) %></td>
+                  <td>
+                    <div class="small"><%= formatIST(item.last_action_at) %></div>
+                    <% if (isStuck) { %>
+                      <span class="badge text-bg-danger mt-1">Stuck &middot; <%= waitDays %> day(s)</span>
+                    <% } else { %>
+                      <span class="small text-secondary"><%= waitDays === 0 ? 'Today' : waitDays + ' day(s) ago' %></span>
+                    <% } %>
+                  </td>
+                  <td class="text-end">
+                    <a href="<%= staffBase %>/requests/<%= item.id %>" class="btn btn-sm btn-primary text-nowrap">
+                      <%= item.status === 'PRINCIPAL_APPROVED' ? 'Open &amp; Collect' : 'Review' %>
+                    </a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

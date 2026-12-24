@@ -1,0 +1,91 @@
+<%- include('../partials/header') %>
+
+<%
+  const roleBadge = { admin: 'text-bg-dark', principal: 'text-bg-primary', hod: 'text-bg-info', clerk: 'text-bg-secondary' };
+%>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <%- include('../partials/alerts') %>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <a href="/admin/dashboard" class="small text-decoration-none">&larr; Back to dashboard</a>
+        <h1 class="h2 fw-bold mt-2 mb-1">Staff Accounts</h1>
+        <p class="text-secondary mb-0">Create and manage Clerk, HOD, Principal and Admin accounts. Student accounts are created by students themselves on the registration page.</p>
+      </div>
+      <a href="/admin/staff/new" class="btn btn-primary btn-lg px-4 align-self-start align-self-md-auto">+ Add Staff Account</a>
+    </div>
+
+    <div class="card ct-panel shadow-sm">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <h2 class="h6 fw-bold mb-0">All Staff</h2>
+        <span class="small text-secondary"><%= staffMembers.length %> account(s) &middot; disabled accounts cannot login and are signed out automatically</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 ct-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col" class="d-none d-md-table-cell">Department</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (staffMembers.length === 0) { %>
+              <tr><td colspan="6" class="text-center text-secondary py-4">No staff accounts yet.</td></tr>
+            <% } %>
+            <% staffMembers.forEach(function (member) { %>
+              <tr>
+                <td>
+                  <div class="fw-semibold"><%= member.name %></div>
+                  <div class="small text-secondary d-md-none"><%= member.department_code || '' %></div>
+                  <% if (member.id === currentUser.id) { %>
+                    <span class="badge text-bg-light border">You</span>
+                  <% } %>
+                </td>
+                <td class="text-break"><%= member.email %></td>
+                <td><span class="badge rounded-pill <%= roleBadge[member.role] || 'text-bg-secondary' %>"><%= roleLabels[member.role] || member.role %></span></td>
+                <td class="d-none d-md-table-cell">
+                  <% if (member.role === 'hod') { %>
+                    <%= member.department_code %> - <%= member.department_name %>
+                  <% } else { %>
+                    <span class="text-secondary small">Not department specific</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (member.is_active) { %>
+                    <span class="badge text-bg-success">Active</span>
+                  <% } else { %>
+                    <span class="badge text-bg-secondary">Disabled</span>
+                  <% } %>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                    <a href="/admin/staff/<%= member.id %>/edit" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="/admin/staff/<%= member.id %>/toggle"
+                          data-confirm="<%= member.is_active ? 'Disable ' + member.name + '? They will be signed out and cannot login until re-enabled.' : 'Enable ' + member.name + '?' %>">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn btn-sm <%= member.is_active ? 'btn-outline-danger' : 'btn-outline-success' %>" <%= member.id === currentUser.id ? 'disabled title="You cannot disable your own account"' : '' %>>
+                        <%= member.is_active ? 'Disable' : 'Enable' %>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="alert alert-light border small mt-4 mb-0" role="note">
+      <strong>Safety rules:</strong> you cannot disable your own account, change your own admin role, or remove the last active admin. Disabled staff are logged out on their next request.
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -6,7 +6,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "seed": "node --disable-warning=ExperimentalWarning src/db/seed.js",
+    "rotate-demo-passwords": "node --disable-warning=ExperimentalWarning src/db/rotateDemoPasswords.js",
+    "remind:once": "node --disable-warning=ExperimentalWarning src/jobs/runReminderOnce.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/stage-rules.test.js tests/reminders.test.js tests/http-security.test.js"
   },
   "engines": {
     "node": ">=22.5.0"

@@ -1,0 +1,167 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <%- include('../partials/alerts') %>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+      <div>
+        <a href="<%= staffBase %>/dashboard" class="small text-decoration-none">&larr; Back to pending files</a>
+        <h1 class="h3 fw-bold mt-2 mb-2">
+          <%= request.request_no %>
+          <%- include('../partials/status-badge', { status: request.status }) %>
+        </h1>
+        <p class="text-secondary mb-0">
+          <%= request.student_name %> &middot; <%= request.student_roll_no %> &middot; <%= request.department_code %> &middot;
+          <%= certificateTypeLabels[request.certificate_type] || request.certificate_type %>
+        </p>
+      </div>
+      <a href="<%= staffBase %>/scan" class="btn btn-outline-primary align-self-start">Scan Another QR</a>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <% if (request.status === 'PRINCIPAL_APPROVED') { %>
+          <div class="alert alert-success" role="status">
+            <strong>Ready for collection.</strong> The student shows the QR pass at the counter. The Clerk scans it on the Scan QR page and marks it as Collected.
+          </div>
+        <% } %>
+
+        <% if (request.status === 'REJECTED') { %>
+          <div class="alert alert-danger" role="alert">
+            <strong>This request was rejected</strong> by <%= request.rejected_by_name || 'staff' %> on <%= formatIST(request.rejected_at) %>.
+            <div>Reason: <%= request.rejection_reason %></div>
+          </div>
+        <% } %>
+
+        <div class="card ct-panel shadow-sm mb-4">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Request Progress</h2>
+          </div>
+          <div class="card-body p-4">
+            <%- include('../partials/timeline', { timeline: timeline, timelineId: 'reviewTimeline' }) %>
+          </div>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Full History</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 ct-table">
+              <thead>
+                <tr>
+                  <th scope="col">Action</th>
+                  <th scope="col">Status move</th>
+                  <th scope="col">By</th>
+                  <th scope="col">Time (IST)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (history.length === 0) { %>
+                  <tr><td colspan="4" class="text-center text-secondary py-3">No history yet.</td></tr>
+                <% } %>
+                <% history.forEach(function (item) { %>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"><%= historyActionLabels[item.action] || item.action %></span>
+                      <% if (item.note) { %>
+                        <div class="small text-secondary">Note: <%= item.note %></div>
+                      <% } %>
+                    </td>
+                    <td class="small">
+                      <% if (item.action === 'SCAN') { %>
+                        <span class="text-secondary">No status change</span>
+                      <% } else if (item.from_status) { %>
+                        <%= statusLabels[item.from_status] || item.from_status %> &rarr; <%= statusLabels[item.to_status] || item.to_status %>
+                      <% } else { %>
+                        <%= statusLabels[item.to_status] || item.to_status %>
+                      <% } %>
+                    </td>
+                    <td class="small"><%= item.actor_name %> <span class="text-secondary">(<%= roleLabels[item.actor_role] || item.actor_role %>)</span></td>
+                    <td class="small text-secondary"><%= formatIST(item.created_at) %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card ct-panel shadow-sm mb-4">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Your Action</h2>
+          </div>
+          <div class="card-body p-4">
+            <% if (actions.canApprove) { %>
+              <p class="small text-secondary">You are the <%= roleLabels[currentUser.role] %> responsible for this stage.</p>
+              <form method="post" action="<%= staffBase %>/requests/<%= request.id %>/approve" class="mb-3" data-confirm="Approve <%= request.request_no %> and move it to the next stage?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-success w-100 py-2"><%= actions.approveLabel %></button>
+              </form>
+            <% } %>
+
+            <% if (actions.canReject) { %>
+              <hr class="my-4">
+              <form method="post" action="<%= staffBase %>/requests/<%= request.id %>/reject" data-confirm="Reject <%= request.request_no %>? A rejected request is final.">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <label for="reason" class="form-label fw-semibold small">Rejection reason (required)</label>
+                <textarea class="form-control mb-3" id="reason" name="reason" rows="3" maxlength="1000" placeholder="Explain clearly why this request is rejected" required></textarea>
+                <button type="submit" class="btn btn-outline-danger w-100">Reject Request</button>
+              </form>
+            <% } %>
+
+            <% if (actions.canCollect) { %>
+              <p class="small text-secondary">
+                Verify the student's QR pass at the counter and hand over the certificate. Marking it Collected is the final step.
+              </p>
+              <form method="post" action="<%= staffBase %>/requests/<%= request.id %>/collect" data-confirm="Confirm the QR pass is verified and the certificate is handed over to the student?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-success w-100 py-2">Mark as Collected</button>
+              </form>
+            <% } %>
+
+            <% if (!actions.canApprove && !actions.canReject && !actions.canCollect) { %>
+              <div class="alert alert-light border small mb-0" role="status">
+                <%= actions.reason || 'No action is available for your role at this stage.' %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Request Details</h2>
+          </div>
+          <div class="card-body">
+            <dl class="row small mb-0 ct-dl">
+              <dt class="col-5">Student</dt>
+              <dd class="col-7"><%= request.student_name %></dd>
+              <dt class="col-5">Roll No</dt>
+              <dd class="col-7"><%= request.student_roll_no %></dd>
+              <dt class="col-5">Email</dt>
+              <dd class="col-7 text-break"><%= request.student_email %></dd>
+              <dt class="col-5">Department</dt>
+              <dd class="col-7"><%= request.department_code %> - <%= request.department_name %></dd>
+              <dt class="col-5">Certificate</dt>
+              <dd class="col-7"><%= certificateTypeLabels[request.certificate_type] || request.certificate_type %></dd>
+              <dt class="col-5">Purpose</dt>
+              <dd class="col-7"><%= request.purpose %></dd>
+              <dt class="col-5">Submitted</dt>
+              <dd class="col-7"><%= formatIST(request.created_at) %></dd>
+              <dt class="col-5">Last action</dt>
+              <dd class="col-7"><%= formatIST(request.last_action_at) %></dd>
+              <% if (request.collected_at) { %>
+                <dt class="col-5">Collected</dt>
+                <dd class="col-7"><%= formatIST(request.collected_at) %></dd>
+              <% } %>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

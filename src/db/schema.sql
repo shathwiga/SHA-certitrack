@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS certificate_requests (
 CREATE TABLE IF NOT EXISTS request_history (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   request_id INTEGER NOT NULL REFERENCES certificate_requests(id) ON DELETE CASCADE,
-  action TEXT NOT NULL CHECK (action IN ('SUBMIT', 'APPROVE', 'REJECT', 'COLLECT')),
+  action TEXT NOT NULL CHECK (action IN ('SUBMIT', 'APPROVE', 'REJECT', 'COLLECT', 'SCAN')),
   from_status TEXT CHECK (
     from_status IS NULL
     OR from_status IN (

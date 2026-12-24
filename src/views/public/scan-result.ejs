@@ -1,0 +1,109 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page ct-public-verify">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-9">
+
+        <div class="card ct-verify-card shadow-sm mb-4">
+          <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+              <div>
+                <span class="badge rounded-pill text-bg-success mb-2">&#10003; QR Verified</span>
+                <h1 class="h3 fw-bold mb-2">Certificate Request Status</h1>
+                <p class="text-secondary mb-0">
+                  This page is public. It shows the live status for the scanned QR pass only &mdash; no login needed.
+                </p>
+              </div>
+              <div class="text-md-end">
+                <div class="small text-secondary">Request No</div>
+                <div class="h5 fw-bold mb-0"><%= request.request_no %></div>
+                <%- include('../partials/status-badge', { status: request.status }) %>
+              </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div class="ct-public-field">
+                  <div class="ct-public-label">Student Name</div>
+                  <div class="ct-public-value"><%= request.student_name %></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ct-public-field">
+                  <div class="ct-public-label">Roll Number</div>
+                  <div class="ct-public-value"><%= request.student_roll_no %></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ct-public-field">
+                  <div class="ct-public-label">Department</div>
+                  <div class="ct-public-value"><%= request.department_code %> - <%= request.department_name %></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ct-public-field">
+                  <div class="ct-public-label">Certificate Type</div>
+                  <div class="ct-public-value"><%= certificateTypeLabels[request.certificate_type] || request.certificate_type %></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ct-public-field">
+                  <div class="ct-public-label">Current Status</div>
+                  <div class="ct-public-value"><%= statusLabels[request.status] || request.status %></div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ct-public-field">
+                  <div class="ct-public-label">Last Updated</div>
+                  <div class="ct-public-value"><%= formatIST(request.last_action_at) %> IST</div>
+                </div>
+              </div>
+            </div>
+
+            <% if (request.status === 'PRINCIPAL_APPROVED') { %>
+              <div class="alert alert-success mt-4 mb-0" role="status">
+                <strong>Certificate is Ready.</strong> Waiting for the student to collect it from the counter.
+              </div>
+            <% } %>
+
+            <% if (request.status === 'REJECTED') { %>
+              <div class="alert alert-danger mt-4 mb-0" role="alert">
+                <strong>Rejected on <%= formatIST(request.rejected_at) %>.</strong>
+                <div>Reason: <%= request.rejection_reason %></div>
+              </div>
+            <% } %>
+
+            <% if (request.status === 'COLLECTED') { %>
+              <div class="alert alert-dark mt-4 mb-0" role="status">
+                <strong>Collected on <%= formatIST(request.collected_at) %>.</strong> This certificate request is closed.
+              </div>
+            <% } %>
+
+            <div class="small text-secondary mt-4">
+              Verified at <%= verifiedAt %> IST. For privacy, this page never shows email addresses, passwords or any other request.
+            </div>
+          </div>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Stage Timeline (IST)</h2>
+          </div>
+          <div class="card-body p-4">
+            <%- include('../partials/timeline', { timeline: timeline, timelineId: 'publicTimeline' }) %>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+          <a href="/scan" class="btn btn-outline-primary">Scan another QR pass</a>
+          <a href="/" class="btn btn-outline-secondary">Go to CertiTrack home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

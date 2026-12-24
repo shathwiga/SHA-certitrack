@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+<section class="py-5 ct-auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8 col-xl-7">
+        <%- include('../partials/alerts') %>
+
+        <div class="card ct-auth-card shadow-sm">
+          <div class="card-body p-4 p-md-5">
+            <div class="mb-4">
+              <span class="ct-kicker">Student registration</span>
+              <h1 class="h3 fw-bold mt-2 mb-2">Create your student account</h1>
+              <p class="text-secondary small mb-0">Use your correct roll number and department. You can track all your certificate requests from your dashboard.</p>
+            </div>
+
+            <% if (formError) { %>
+              <div class="alert alert-danger" role="alert"><%= formError %></div>
+            <% } %>
+
+            <form method="post" action="/register" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="name" class="form-label fw-semibold">Full name</label>
+                  <input type="text" class="form-control" id="name" name="name" value="<%= values && values.name ? values.name : '' %>" maxlength="80" autocomplete="name" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="email" class="form-label fw-semibold">Email</label>
+                  <input type="email" class="form-control" id="email" name="email" value="<%= values && values.email ? values.email : '' %>" maxlength="120" autocomplete="email" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="roll_no" class="form-label fw-semibold">Roll number</label>
+                  <input type="text" class="form-control text-uppercase" id="roll_no" name="roll_no" value="<%= values && values.rollNo ? values.rollNo : '' %>" maxlength="30" placeholder="e.g. CSE23001" autocomplete="off" required>
+                  <div class="form-text">Letters, numbers, / or - only.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="department_id" class="form-label fw-semibold">Department</label>
+                  <select class="form-select" id="department_id" name="department_id" required>
+                    <option value="">Select department</option>
+                    <% departments.forEach(function (dept) { %>
+                      <option value="<%= dept.id %>" <%= values && String(values.departmentId) === String(dept.id) ? 'selected' : '' %>><%= dept.code %> - <%= dept.name %></option>
+                    <% }); %>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="password" class="form-label fw-semibold">Password</label>
+                  <input type="password" class="form-control" id="password" name="password" minlength="8" autocomplete="new-password" required>
+                  <div class="form-text">At least 8 characters with letters and numbers.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="confirm_password" class="form-label fw-semibold">Confirm password</label>
+                  <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2 mt-4">Create account</button>
+            </form>
+
+            <hr class="my-4">
+
+            <div class="small text-secondary">
+              Already have an account? <a href="/login" class="fw-semibold">Login instead</a>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

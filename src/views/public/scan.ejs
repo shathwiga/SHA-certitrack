@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <div class="text-center mb-4">
+          <span class="ct-kicker">Public QR verification</span>
+          <h1 class="h2 fw-bold mt-2 mb-2">Scan a Certificate QR Pass</h1>
+          <p class="text-secondary mb-0">Scan the QR code on the student's slip (or paste the token) to see the live certificate request status &mdash; no login needed.</p>
+        </div>
+
+        <div class="card ct-panel shadow-sm mb-4">
+          <div class="card-body p-4">
+            <div id="public-qr-reader" class="ct-qr-reader" data-scan-base="/scan"></div>
+            <div id="scan-message" class="alert alert-info d-none mt-3 mb-0" role="status"></div>
+            <div class="alert alert-light border small mt-3 mb-0" role="note">
+              <strong>Camera tip:</strong> the camera works on <code>http://localhost</code> or an HTTPS link. If the camera is not available, type the token from the QR link in the box below.
+            </div>
+          </div>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h6 fw-bold mb-3">Manual token entry</h2>
+            <form method="get" action="/scan" class="row g-2 align-items-end">
+              <div class="col-12 col-sm-8">
+                <label for="token" class="form-label small fw-semibold">QR token</label>
+                <input type="text" class="form-control" id="token" name="token" maxlength="200" placeholder="Paste the token from the QR link" autocomplete="off" required>
+              </div>
+              <div class="col-12 col-sm-4 d-grid">
+                <button type="submit" class="btn btn-primary">Verify Token</button>
+              </div>
+            </form>
+            <div class="small text-secondary mt-2">
+              Tip: the full QR link looks like <code>/scan/&lt;random-token&gt;</code>. Scanning the QR opens it directly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

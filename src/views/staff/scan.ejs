@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <%- include('../partials/alerts') %>
+
+    <div class="mb-4">
+      <a href="<%= staffBase %>/dashboard" class="small text-decoration-none">&larr; Back to dashboard</a>
+      <h1 class="h2 fw-bold mt-2 mb-1">Scan QR Pass / Enter Request ID</h1>
+      <p class="text-secondary mb-0">
+        Scan the student's QR pass to open the request and record that the physical file reached the
+        <strong><%= roleLabels[currentUser.role] %></strong> desk. Then review it and take action if it is your stage.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card ct-panel shadow-sm h-100">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Camera Scanner</h2>
+          </div>
+          <div class="card-body p-4">
+            <div id="qr-reader"
+                 class="ct-qr-reader"
+                 data-scan-url="<%= staffBase %>/scan"
+                 data-csrf="<%= csrfToken %>"
+                 data-base-url="<%= staffBase %>"></div>
+
+            <div id="scan-message" class="alert alert-info d-none mt-3 mb-0" role="status"></div>
+
+            <div class="alert alert-light border small mt-3 mb-0" role="note">
+              <strong>Camera tip:</strong> browsers allow the camera only on <code>http://localhost</code> or an HTTPS address (for example the Cloudflare tunnel URL). If the camera is blocked, allow camera permission in the browser, or use the manual box on the right.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card ct-panel shadow-sm mb-4">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Manual Entry (fallback)</h2>
+          </div>
+          <div class="card-body p-4">
+            <p class="small text-secondary">Paste the full QR link, the QR token, a request number like <code>CERT-2026-0001</code>, or the numeric request ID.</p>
+            <form method="post" action="<%= staffBase %>/scan">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="mb-3">
+                <label for="code" class="form-label fw-semibold">QR token / Request ID</label>
+                <input type="text" class="form-control" id="code" name="code" maxlength="500" placeholder="CERT-2026-0001 or paste QR link" autocomplete="off" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Open Request &amp; Record Desk Receipt</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h6 fw-bold mb-3">What scanning does</h2>
+            <ul class="small text-secondary mb-0 ps-3">
+              <li>Opens the request review page for that student's file.</li>
+              <li>Adds a <strong>File reached desk</strong> entry to the request history.</li>
+              <li>Does <strong>not</strong> change the request status. Approve / Reject / Collect buttons appear only when it is your stage.</li>
+              <li>HOD can only open requests from their own department.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

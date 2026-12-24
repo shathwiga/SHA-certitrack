@@ -1,0 +1,128 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+      <div>
+        <a href="/admin/dashboard" class="small text-decoration-none">&larr; Back to admin dashboard</a>
+        <h1 class="h3 fw-bold mt-2 mb-2">
+          <%= request.request_no %>
+          <%- include('../partials/status-badge', { status: request.status }) %>
+        </h1>
+        <p class="text-secondary mb-0">
+          <%= request.student_name %> &middot; <%= request.student_roll_no %> &middot; <%= request.department_code %> &middot;
+          <%= certificateTypeLabels[request.certificate_type] || request.certificate_type %>
+        </p>
+      </div>
+      <span class="badge text-bg-light border align-self-start">Read-only admin view</span>
+    </div>
+
+    <div class="alert alert-light border small mb-4" role="note">
+      <strong>Admin accounts cannot approve or reject requests.</strong> Only the role responsible for the current stage (Clerk, HOD or Principal) can take action. This page is for viewing and reporting only.
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <% if (request.status === 'REJECTED') { %>
+          <div class="alert alert-danger" role="alert">
+            <strong>Rejected</strong> by <%= request.rejected_by_name || 'staff' %> on <%= formatIST(request.rejected_at) %>.
+            <div>Reason: <%= request.rejection_reason %></div>
+          </div>
+        <% } %>
+
+        <div class="card ct-panel shadow-sm mb-4">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Request Progress</h2>
+          </div>
+          <div class="card-body p-4">
+            <%- include('../partials/timeline', { timeline: timeline, timelineId: 'adminTimeline' }) %>
+          </div>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Full History</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 ct-table">
+              <thead>
+                <tr>
+                  <th scope="col">Action</th>
+                  <th scope="col">Status move</th>
+                  <th scope="col">By</th>
+                  <th scope="col">Time (IST)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (history.length === 0) { %>
+                  <tr><td colspan="4" class="text-center text-secondary py-3">No history yet.</td></tr>
+                <% } %>
+                <% history.forEach(function (item) { %>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"><%= historyActionLabels[item.action] || item.action %></span>
+                      <% if (item.note) { %>
+                        <div class="small text-secondary">Note: <%= item.note %></div>
+                      <% } %>
+                    </td>
+                    <td class="small">
+                      <% if (item.action === 'SCAN') { %>
+                        <span class="text-secondary">No status change</span>
+                      <% } else if (item.from_status) { %>
+                        <%= statusLabels[item.from_status] || item.from_status %> &rarr; <%= statusLabels[item.to_status] || item.to_status %>
+                      <% } else { %>
+                        <%= statusLabels[item.to_status] || item.to_status %>
+                      <% } %>
+                    </td>
+                    <td class="small"><%= item.actor_name %> <span class="text-secondary">(<%= roleLabels[item.actor_role] || item.actor_role %>)</span></td>
+                    <td class="small text-secondary"><%= formatIST(item.created_at) %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card ct-panel shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Request Details</h2>
+          </div>
+          <div class="card-body">
+            <dl class="row small mb-0 ct-dl">
+              <dt class="col-5">Request No</dt>
+              <dd class="col-7"><%= request.request_no %></dd>
+              <dt class="col-5">Student</dt>
+              <dd class="col-7"><%= request.student_name %></dd>
+              <dt class="col-5">Roll No</dt>
+              <dd class="col-7"><%= request.student_roll_no %></dd>
+              <dt class="col-5">Email</dt>
+              <dd class="col-7 text-break"><%= request.student_email %></dd>
+              <dt class="col-5">Department</dt>
+              <dd class="col-7"><%= request.department_code %> - <%= request.department_name %></dd>
+              <dt class="col-5">Certificate</dt>
+              <dd class="col-7"><%= certificateTypeLabels[request.certificate_type] || request.certificate_type %></dd>
+              <dt class="col-5">Purpose</dt>
+              <dd class="col-7"><%= request.purpose %></dd>
+              <dt class="col-5">Submitted</dt>
+              <dd class="col-7"><%= formatIST(request.created_at) %></dd>
+              <dt class="col-5">Last action</dt>
+              <dd class="col-7"><%= formatIST(request.last_action_at) %></dd>
+              <% if (request.rejected_at) { %>
+                <dt class="col-5">Rejected</dt>
+                <dd class="col-7"><%= formatIST(request.rejected_at) %><br><span class="text-secondary">by <%= request.rejected_by_name || 'staff' %></span><br>Reason: <%= request.rejection_reason %></dd>
+              <% } %>
+              <% if (request.collected_at) { %>
+                <dt class="col-5">Collected</dt>
+                <dd class="col-7"><%= formatIST(request.collected_at) %><br><span class="text-secondary">by <%= request.collected_by_name || 'Clerk' %></span></dd>
+              <% } %>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

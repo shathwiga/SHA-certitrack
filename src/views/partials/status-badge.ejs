@@ -1,0 +1,14 @@
+<%
+  const badgeLabels = typeof statusLabels !== 'undefined' ? statusLabels : {};
+  const badgeClasses = {
+    SUBMITTED: 'text-bg-secondary',
+    CLERK_APPROVED: 'text-bg-info',
+    HOD_APPROVED: 'text-bg-primary',
+    PRINCIPAL_APPROVED: 'text-bg-success',
+    COLLECTED: 'text-bg-dark',
+    REJECTED: 'text-bg-danger',
+  };
+  const badgeClass = badgeClasses[status] || 'text-bg-secondary';
+  const badgeId = typeof badgeElementId !== 'undefined' ? badgeElementId : '';
+%>
+<span class="badge rounded-pill ct-status-badge <%= badgeClass %>"<% if (badgeId) { %> id="<%= badgeId %>"<% } %>><%= badgeLabels[status] || status %></span>

@@ -1,0 +1,270 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <%- include('../partials/alerts') %>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="ct-kicker">Admin dashboard</span>
+        <h1 class="h2 fw-bold mt-2 mb-1">Certificate Office Overview</h1>
+        <p class="text-secondary mb-0">View all requests, reports and reminders. Admin accounts manage users and departments and never approve or reject requests.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-self-start align-self-md-auto">
+        <a href="/admin/staff" class="btn btn-outline-primary">Manage Staff</a>
+        <a href="/admin/staff/new" class="btn btn-primary">+ Add Staff</a>
+      </div>
+    </div>
+
+    <!-- Counts -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Total requests</div>
+            <div class="ct-stat-value"><%= counts.total %></div>
+            <div class="small text-secondary"><%= counts.collected %> collected</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Pending</div>
+            <div class="ct-stat-value text-primary"><%= counts.pending %></div>
+            <div class="small text-secondary">At Clerk / HOD / Principal</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Ready</div>
+            <div class="ct-stat-value text-success"><%= counts.ready %></div>
+            <div class="small text-secondary">Waiting for collection</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Rejected</div>
+            <div class="ct-stat-value text-danger"><%= counts.rejected %></div>
+            <div class="small text-secondary">Closed with a reason</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Chart -->
+      <div class="col-lg-7">
+        <div class="card ct-panel shadow-sm h-100">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Average waiting time at each desk (hours)</h2>
+          </div>
+          <div class="card-body p-4">
+            <div class="ct-chart-box">
+              <canvas id="deskWaitChart"
+                      data-labels="<%= JSON.stringify(chart.labels) %>"
+                      data-values="<%= JSON.stringify(chart.hours) %>"
+                      aria-label="Bar chart of average waiting time at Clerk, HOD and Principal desks in hours"
+                      role="img"></canvas>
+            </div>
+            <p class="small text-secondary mb-0 mt-3">
+              Time from a request reaching a desk until that desk takes a decision (Approve or Reject). Lower is faster. Values are in hours.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders -->
+      <div class="col-lg-5">
+        <div class="card ct-panel shadow-sm h-100">
+          <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Stuck-file Reminders</h2>
+          </div>
+          <div class="card-body p-4">
+            <p class="small text-secondary">
+              A request is stuck when it has not moved for <strong><%= stuckDays %> day(s)</strong> (STUCK_DAYS).
+              The check runs once at server start and then every hour. Reminders are in-app notifications to the responsible staff and all active admins, at most once per 24 hours per request.
+            </p>
+
+            <form method="post" action="/admin/reminders/run" class="mb-3">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-warning w-100 fw-semibold">Run reminder check now</button>
+            </form>
+
+            <hr>
+
+            <div class="small fw-semibold mb-2">Demo option: make a request look <%= demoDays %> days old</div>
+            <form method="post" action="/admin/demo/backdate" class="row g-2">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="col-12">
+                <label for="demo_request_id" class="visually-hidden">Active request</label>
+                <select class="form-select form-select-sm" id="demo_request_id" name="request_id" required <%= activeRequests.length === 0 ? 'disabled' : '' %>>
+                  <option value="">Select an active request</option>
+                  <% activeRequests.forEach(function (item) { %>
+                    <option value="<%= item.id %>"><%= item.request_no %> &middot; <%= item.student_name %> &middot; <%= statusLabels[item.status] || item.status %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-outline-secondary btn-sm w-100" <%= activeRequests.length === 0 ? 'disabled' : '' %>>Backdate selected request</button>
+              </div>
+            </form>
+            <% if (activeRequests.length === 0) { %>
+              <div class="small text-secondary mt-2">No active requests available. Submit a request as a student first.</div>
+            <% } else { %>
+              <div class="small text-secondary mt-2">For demos only: sets the request's last action time to <%= demoDays %> days ago, then click "Run reminder check now".</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stuck files -->
+    <div class="card ct-panel shadow-sm mb-4">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <h2 class="h6 fw-bold mb-0">Stuck Files (&ge; <%= stuckDays %> days without movement)</h2>
+        <span class="badge text-bg-<%= stuck.length ? 'danger' : 'success' %>"><%= stuck.length %> stuck</span>
+      </div>
+      <% if (stuck.length === 0) { %>
+        <div class="card-body text-center py-4 text-secondary">
+          No stuck files right now. Files that do not move for <%= stuckDays %> days will appear here with the desk that is holding them.
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 ct-table">
+            <thead>
+              <tr>
+                <th scope="col">Request No</th>
+                <th scope="col">Student</th>
+                <th scope="col" class="d-none d-md-table-cell">Dept</th>
+                <th scope="col">Status</th>
+                <th scope="col">Last action (IST)</th>
+                <th scope="col">Waiting</th>
+                <th scope="col">Currently held by</th>
+                <th scope="col" class="text-end">View</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% stuck.forEach(function (item) { %>
+                <tr class="ct-row-stuck">
+                  <td><span class="fw-semibold"><%= item.request_no %></span></td>
+                  <td>
+                    <div><%= item.student_name %></div>
+                    <div class="small text-secondary"><%= item.student_roll_no %></div>
+                  </td>
+                  <td class="d-none d-md-table-cell"><%= item.department_code %></td>
+                  <td><%- include('../partials/status-badge', { status: item.status }) %></td>
+                  <td class="small"><%= formatIST(item.last_action_at) %></td>
+                  <td><span class="badge text-bg-danger"><%= item.daysWaiting %> day(s)</span></td>
+                  <td><%= item.holder %></td>
+                  <td class="text-end">
+                    <a href="/admin/requests/<%= item.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- All requests -->
+    <div class="card ct-panel shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">All Certificate Requests</h2>
+      </div>
+      <div class="card-body p-4 pb-3">
+        <form method="get" action="/admin/dashboard" class="row g-2 align-items-end">
+          <div class="col-12 col-lg-4">
+            <label for="filter-q" class="form-label small fw-semibold">Search</label>
+            <input type="search" class="form-control" id="filter-q" name="q" value="<%= filters.q %>" maxlength="100" placeholder="Request no, student, roll no, email, purpose">
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="filter-status" class="form-label small fw-semibold">Status</label>
+            <select class="form-select" id="filter-status" name="status">
+              <option value="">All statuses</option>
+              <% statuses.forEach(function (item) { %>
+                <option value="<%= item.value %>" <%= filters.status === item.value ? 'selected' : '' %>><%= item.label %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="filter-type" class="form-label small fw-semibold">Certificate type</label>
+            <select class="form-select" id="filter-type" name="type">
+              <option value="">All types</option>
+              <% certificateTypes.forEach(function (item) { %>
+                <option value="<%= item.value %>" <%= filters.type === item.value ? 'selected' : '' %>><%= item.label %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="filter-dept" class="form-label small fw-semibold">Department</label>
+            <select class="form-select" id="filter-dept" name="department_id">
+              <option value="">All departments</option>
+              <% departments.forEach(function (dept) { %>
+                <option value="<%= dept.id %>" <%= String(filters.department_id) === String(dept.id) ? 'selected' : '' %>><%= dept.code %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-12 col-lg-2 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a href="/admin/dashboard" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="px-4 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="small text-secondary">Showing <%= requests.length %> request(s)<%= requests.length === 200 ? ' (latest 200 matching)' : '' %>.</span>
+        <a href="/admin/requests.csv<%= queryString ? '?' + queryString : '' %>" class="btn btn-sm btn-outline-success">Export CSV (same filters)</a>
+      </div>
+
+      <% if (requests.length === 0) { %>
+        <div class="card-body text-center py-4 text-secondary">
+          No requests match the current search / filters.
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 ct-table">
+            <thead>
+              <tr>
+                <th scope="col">Request No</th>
+                <th scope="col">Student</th>
+                <th scope="col" class="d-none d-md-table-cell">Dept</th>
+                <th scope="col" class="d-none d-lg-table-cell">Certificate</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="d-none d-xl-table-cell">Submitted (IST)</th>
+                <th scope="col" class="d-none d-xl-table-cell">Last action (IST)</th>
+                <th scope="col" class="text-end">View</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% requests.forEach(function (item) { %>
+                <tr>
+                  <td><span class="fw-semibold"><%= item.request_no %></span></td>
+                  <td>
+                    <div><%= item.student_name %></div>
+                    <div class="small text-secondary"><%= item.student_roll_no %> &middot; <span class="d-md-none"><%= item.department_code %></span></div>
+                  </td>
+                  <td class="d-none d-md-table-cell"><%= item.department_code %></td>
+                  <td class="d-none d-lg-table-cell"><%= certificateTypeLabels[item.certificate_type] || item.certificate_type %></td>
+                  <td><%- include('../partials/status-badge', { status: item.status }) %></td>
+                  <td class="d-none d-xl-table-cell small text-secondary"><%= formatIST(item.created_at) %></td>
+                  <td class="d-none d-xl-table-cell small text-secondary"><%= formatIST(item.last_action_at) %></td>
+                  <td class="text-end">
+                    <a href="/admin/requests/<%= item.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+
+<section class="py-5 ct-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-9 col-lg-7">
+        <div class="card ct-panel shadow-sm text-center">
+          <div class="card-body p-5">
+            <div class="ct-empty-icon mx-auto mb-3" aria-hidden="true">?</div>
+            <h1 class="h3 fw-bold mb-2">Invalid or unknown QR code</h1>
+            <p class="text-secondary mb-3">
+              This QR link does not match any certificate request in CertiTrack. The token may be mistyped, incomplete or from an old slip.
+            </p>
+            <% if (typeof manualError !== 'undefined' && manualError) { %>
+              <div class="alert alert-warning text-start" role="alert"><%= manualError %></div>
+            <% } %>
+            <div class="alert alert-light border small text-start" role="note">
+              Scan the complete QR code printed on the student's slip, or ask the student to open their current request page and scan it again.
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+              <a href="/scan" class="btn btn-primary">Try scanning again</a>
+              <a href="/" class="btn btn-outline-secondary">Go to home</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

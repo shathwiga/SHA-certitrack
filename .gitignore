@@ -1,10 +1,15 @@
 # Dependencies
 node_modules/
 
-# Environment
+# Local secrets and generated demo credentials
 .env
 .env.*
 !.env.example
+.demo-credentials.txt
+
+# Logs and local tools
+logs/
+.tools/
 
 # SQLite database files
 data/*.db

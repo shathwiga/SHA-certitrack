@@ -1,0 +1,18 @@
+<%
+  const timelineItems = timeline || [];
+  const listId = typeof timelineId !== 'undefined' ? timelineId : 'timeline';
+%>
+<ol class="ct-timeline list-unstyled mb-0" id="<%= listId %>" aria-label="Request progress">
+  <% timelineItems.forEach(function (node) { %>
+    <li class="ct-tl-step is-<%= node.state %>" data-step="<%= node.key %>">
+      <div class="ct-tl-marker" aria-hidden="true"><%= node.state === 'done' ? '\u2713' : (node.state === 'rejected' ? '\u2715' : '\u2022') %></div>
+      <div class="ct-tl-body">
+        <div class="ct-tl-title"><%= node.label %></div>
+        <% if (node.formattedAt) { %>
+          <div class="ct-tl-time"><%= node.formattedAt %></div>
+        <% } %>
+        <div class="ct-tl-detail"><%= node.detail %></div>
+      </div>
+    </li>
+  <% }); %>
+</ol>

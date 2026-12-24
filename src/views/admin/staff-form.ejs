@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8 col-xl-7">
+        <div class="mb-4">
+          <a href="/admin/staff" class="small text-decoration-none">&larr; Back to staff accounts</a>
+          <h1 class="h2 fw-bold mt-2 mb-1"><%= mode === 'create' ? 'Add Staff Account' : 'Edit Staff Account' %></h1>
+          <p class="text-secondary mb-0">
+            <%= mode === 'create' ? 'Create a Clerk, HOD, Principal or Admin login.' : 'Update details, role or reset the password for ' + staff.name + '.' %>
+          </p>
+        </div>
+
+        <div class="card ct-panel shadow-sm">
+          <div class="card-body p-4">
+            <% if (formError) { %>
+              <div class="alert alert-danger" role="alert"><%= formError %></div>
+            <% } %>
+
+            <% if (mode === 'edit' && staff.id === currentUser.id) { %>
+              <div class="alert alert-info small" role="note">You are editing your own account. Your role must stay Admin, and you cannot disable yourself.</div>
+            <% } %>
+
+            <form method="post" action="<%= formAction %>" id="staffForm" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="name" class="form-label fw-semibold">Full name</label>
+                  <input type="text" class="form-control" id="name" name="name" value="<%= values.name || '' %>" maxlength="80" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="email" class="form-label fw-semibold">Email</label>
+                  <input type="email" class="form-control" id="email" name="email" value="<%= values.email || '' %>" maxlength="120" autocomplete="off" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="role" class="form-label fw-semibold">Role</label>
+                  <select class="form-select" id="role" name="role" required data-role-select>
+                    <% roles.forEach(function (item) { %>
+                      <option value="<%= item.value %>" <%= values.role === item.value ? 'selected' : '' %>><%= item.label %></option>
+                    <% }); %>
+                  </select>
+                </div>
+
+                <div class="col-md-6" data-dept-field>
+                  <label for="department_id" class="form-label fw-semibold">Department (for HOD)</label>
+                  <select class="form-select" id="department_id" name="department_id">
+                    <option value="">Select department</option>
+                    <% departments.forEach(function (dept) { %>
+                      <option value="<%= dept.id %>" <%= String(values.departmentId || '') === String(dept.id) ? 'selected' : '' %>><%= dept.code %> - <%= dept.name %></option>
+                    <% }); %>
+                  </select>
+                  <div class="form-text">Required only when the role is HOD. Ignored for other roles.</div>
+                </div>
+
+                <div class="col-12">
+                  <label for="password" class="form-label fw-semibold">
+                    <%= mode === 'create' ? 'Password' : 'New password (optional)' %>
+                  </label>
+                  <input type="password" class="form-control" id="password" name="password" minlength="8" autocomplete="new-password" <%= mode === 'create' ? 'required' : '' %>>
+                  <div class="form-text">
+                    <%= mode === 'create' ? 'At least 8 characters with letters and numbers.' : 'Leave blank to keep the current password. Otherwise at least 8 characters with letters and numbers.' %>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4"><%= mode === 'create' ? 'Create Staff Account' : 'Save Changes' %></button>
+                <a href="/admin/staff" class="btn btn-outline-secondary px-4">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

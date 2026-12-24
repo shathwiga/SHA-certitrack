@@ -310,12 +310,28 @@ Folder structure, `package.json`, all packages installed, Express server on port
 ## Progress
 
 - [x] Step 1 - Base app scaffold
-- [ ] Step 2 - Seed data + shared helpers
-- [ ] Step 3 - Auth + layout polish
-- [ ] Step 4 - Student module
-- [ ] Step 5 - Public verify + scan
-- [ ] Step 6 - Staff workflow
-- [ ] Step 7 - QR collection
-- [ ] Step 8 - Admin module
-- [ ] Step 9 - Reminders
-- [ ] Step 10 - Final polish + docs + full test
+- [x] Step 2 - Seed data + shared helpers
+- [x] Step 3 - Auth + layout polish
+- [x] Step 4 - Student module
+- [x] Step 5 - Public verify + scan
+- [x] Step 6 - Staff workflow
+- [x] Step 7 - QR collection
+- [x] Step 8 - Admin module
+- [x] Step 9 - Reminders
+- [x] Step 10 - Final polish + docs + full test
+
+## Final Implementation Notes (built in full)
+
+All remaining steps were built in one go on user request. Final behaviour where it differs from the original plan above:
+
+- **Public QR URL**: `${PUBLIC_URL}/scan/${qr_token}` (not `/verify/<token>`). Public routes are `/scan` (camera + manual token) and `/scan/:token`. Invalid tokens return 404 with a friendly page. `PUBLIC_URL` comes from `.env` (default `http://localhost:3000`).
+- **Reminder job**: `node-cron` schedule from `REMINDER_CRON` (default `0 * * * *`, hourly) plus one run at server start. Threshold uses `STUCK_DAYS` from `.env` (default 3). Stuck stages are `SUBMITTED`, `CLERK_APPROVED`, `HOD_APPROVED`, and `PRINCIPAL_APPROVED` (Ready -> clerks + admins). Dedupe is **once per 24 hours per request** (`last_reminded_at`), reset on every stage move. Recipients: responsible desk's active staff (Clerk / HOD of the request department / Principal / Clerk for Ready) + all active admins; if a department has no HOD, admins still get it.
+- **Ready notification**: exact student message `vandhu vaangikonga` (title "Certificate is Ready").
+- **History actions**: `SUBMIT`, `APPROVE`, `REJECT`, `COLLECT`, and `SCAN` (staff desk receipt; does not change status). `request_history.action` CHECK includes `SCAN`.
+- **Student timeline**: courier-style steps `Clerk, HOD, Principal, Ready, Collected`; live page polls `/student/requests/:id/status` every 5 seconds; all times displayed in IST; terminal requests stop polling.
+- **A4 slip**: printable slip at `/student/requests/:id/slip` with QR image, student details and request number; print CSS hides nav/footer/buttons.
+- **Admin tools added**: `POST /admin/reminders/run`, `POST /admin/demo/backdate` (makes a request look `STUCK_DAYS + 1` days old), Chart.js bar chart of average waiting time (hours) at Clerk/HOD/Principal desks, search + status/type/department filters, CSV export (`/admin/requests.csv`) with formula-injection protection, staff management + password reset + enable/disable. Admin remains read-only for approvals.
+- **Security**: CSRF token in session, required as `_csrf` for all forms or `X-CSRF-Token` for scanner fetch; login session regeneration; `trust proxy = 1` and `COOKIE_SECURE=auto` so `Secure` cookie is set over the Cloudflare HTTPS tunnel while localhost HTTP still works; CSP `script-src 'self'` with all JS in `public/js`; parameterized queries; HOD department isolation and student ownership checks return 403/404 at the service layer.
+- **Password rotation**: `npm run rotate-demo-passwords` updates seeded accounts and writes `.demo-credentials.txt` (gitignored), used before exposing via tunnel.
+- **Tests**: `npm test` runs `tests/stage-rules.test.js`, `tests/reminders.test.js`, `tests/http-security.test.js` (48 tests) against temporary SQLite databases; all pass. README documents setup, demo accounts, walkthrough, reminders, tunnel and start-demo checklist.
+- Seed contains 2 departments (CSE, ECE) and 8 accounts (admin, clerk, principal, 2 HODs, 3 students).

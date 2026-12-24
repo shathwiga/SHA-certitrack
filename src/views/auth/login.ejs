@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+
+<section class="py-5 ct-auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+        <%- include('../partials/alerts') %>
+
+        <div class="card ct-auth-card shadow-sm">
+          <div class="card-body p-4 p-md-5">
+            <div class="mb-4">
+              <span class="ct-kicker">Welcome back</span>
+              <h1 class="h3 fw-bold mt-2 mb-2">Login to CertiTrack</h1>
+              <p class="text-secondary small mb-0">Use your college email and password. You will land on your own dashboard.</p>
+            </div>
+
+            <% if (formError) { %>
+              <div class="alert alert-danger" role="alert"><%= formError %></div>
+            <% } %>
+
+            <form method="post" action="/login" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Email</label>
+                <input type="email" class="form-control" id="email" name="email" value="<%= email %>" maxlength="120" autocomplete="email" required autofocus>
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
+            </form>
+
+            <hr class="my-4">
+
+            <div class="small text-secondary">
+              New student? <a href="/register" class="fw-semibold">Create a student account</a>.
+              Staff and admin accounts are created by the admin.
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center small mt-3">
+          <a href="/scan" class="text-decoration-none">Scan a certificate QR pass without login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

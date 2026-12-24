@@ -1,0 +1,127 @@
+<%- include('../partials/header') %>
+
+<%
+  const list = requests || [];
+  const activeCount = list.filter(function (r) { return ['SUBMITTED', 'CLERK_APPROVED', 'HOD_APPROVED'].indexOf(r.status) !== -1; }).length;
+  const readyCount = list.filter(function (r) { return r.status === 'PRINCIPAL_APPROVED'; }).length;
+  const collectedCount = list.filter(function (r) { return r.status === 'COLLECTED'; }).length;
+%>
+
+<section class="py-4 py-lg-5 ct-page">
+  <div class="container">
+    <%- include('../partials/alerts') %>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="ct-kicker">Student dashboard</span>
+        <h1 class="h2 fw-bold mt-2 mb-1">Hello, <%= currentUser.name %></h1>
+        <p class="text-secondary mb-0">
+          <%= currentUser.roll_no %> &middot; <%= currentUser.department_code %> - <%= currentUser.department_name %>
+        </p>
+      </div>
+      <a href="/student/requests/new" class="btn btn-primary btn-lg px-4 align-self-start align-self-md-auto">+ New Certificate Request</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Total requests</div>
+            <div class="ct-stat-value"><%= list.length %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">In progress</div>
+            <div class="ct-stat-value"><%= activeCount %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Ready to collect</div>
+            <div class="ct-stat-value text-success"><%= readyCount %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card ct-stat-card h-100">
+          <div class="card-body">
+            <div class="ct-stat-label">Collected</div>
+            <div class="ct-stat-value"><%= collectedCount %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if (readyCount > 0) { %>
+      <div class="alert alert-success d-flex align-items-center gap-3" role="status">
+        <span class="ct-ready-emoji" aria-hidden="true">&#127881;</span>
+        <div>
+          <strong>Your certificate is Ready!</strong>
+          Open the request and show the QR pass at the counter. <span class="fw-bold">vandhu vaangikonga</span>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card ct-panel shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 fw-bold mb-0">My Requests</h2>
+        <span class="small text-secondary">Only you can see these requests</span>
+      </div>
+
+      <% if (list.length === 0) { %>
+        <div class="card-body text-center py-5">
+          <div class="ct-empty-icon mx-auto mb-3" aria-hidden="true">QR</div>
+          <h3 class="h5 fw-bold">No requests yet</h3>
+          <p class="text-secondary mb-4">Apply for a Bonafide, Transfer or Course Completion certificate. You will get a printable QR slip immediately.</p>
+          <a href="/student/requests/new" class="btn btn-primary px-4">Create my first request</a>
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 ct-table">
+            <thead>
+              <tr>
+                <th scope="col">Request No</th>
+                <th scope="col">Certificate</th>
+                <th scope="col" class="d-none d-md-table-cell">Department</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="d-none d-lg-table-cell">Submitted</th>
+                <th scope="col" class="d-none d-xl-table-cell">Last update</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% list.forEach(function (item) { %>
+                <tr>
+                  <td>
+                    <a href="/student/requests/<%= item.id %>" class="fw-semibold text-decoration-none"><%= item.request_no %></a>
+                  </td>
+                  <td>
+                    <div><%= certificateTypeLabels[item.certificate_type] || item.certificate_type %></div>
+                    <div class="small text-secondary d-md-none"><%= item.department_code %></div>
+                  </td>
+                  <td class="d-none d-md-table-cell"><%= item.department_code %></td>
+                  <td><%- include('../partials/status-badge', { status: item.status }) %></td>
+                  <td class="d-none d-lg-table-cell small text-secondary"><%= formatIST(item.created_at) %></td>
+                  <td class="d-none d-xl-table-cell small text-secondary"><%= formatIST(item.last_action_at) %></td>
+                  <td class="text-end">
+                    <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                      <a href="/student/requests/<%= item.id %>" class="btn btn-sm btn-outline-primary">Track</a>
+                      <a href="/student/requests/<%= item.id %>/slip" class="btn btn-sm btn-outline-secondary">Slip</a>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

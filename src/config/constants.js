@@ -1,5 +1,4 @@
-// Central place for values shared across the app.
-// Keeping them here avoids spelling mistakes in different files.
+// Central place for fixed values shared across the app.
 
 const ROLES = Object.freeze({
   STUDENT: 'student',
@@ -9,12 +8,24 @@ const ROLES = Object.freeze({
   ADMIN: 'admin',
 });
 
+const STAFF_ROLES = Object.freeze([ROLES.CLERK, ROLES.HOD, ROLES.PRINCIPAL]);
+const MANAGEABLE_STAFF_ROLES = Object.freeze([ROLES.CLERK, ROLES.HOD, ROLES.PRINCIPAL, ROLES.ADMIN]);
+
 const ROLE_LABELS = Object.freeze({
   [ROLES.STUDENT]: 'Student',
   [ROLES.CLERK]: 'Clerk',
   [ROLES.HOD]: 'HOD',
   [ROLES.PRINCIPAL]: 'Principal',
   [ROLES.ADMIN]: 'Admin',
+});
+
+// Where each role lands after login.
+const ROLE_HOME = Object.freeze({
+  [ROLES.STUDENT]: '/student/dashboard',
+  [ROLES.CLERK]: '/clerk/dashboard',
+  [ROLES.HOD]: '/hod/dashboard',
+  [ROLES.PRINCIPAL]: '/principal/dashboard',
+  [ROLES.ADMIN]: '/admin/dashboard',
 });
 
 const CERTIFICATE_TYPES = Object.freeze({
@@ -48,11 +59,53 @@ const STATUS_LABELS = Object.freeze({
   [STATUSES.REJECTED]: 'Rejected',
 });
 
+// Who can approve/reject at each waiting stage, and where approval sends it.
+const STAGE_RULES = Object.freeze({
+  [STATUSES.SUBMITTED]: {
+    role: ROLES.CLERK,
+    nextStatus: STATUSES.CLERK_APPROVED,
+    approveLabel: 'Approve & send to HOD',
+  },
+  [STATUSES.CLERK_APPROVED]: {
+    role: ROLES.HOD,
+    nextStatus: STATUSES.HOD_APPROVED,
+    approveLabel: 'Approve & send to Principal',
+  },
+  [STATUSES.HOD_APPROVED]: {
+    role: ROLES.PRINCIPAL,
+    nextStatus: STATUSES.PRINCIPAL_APPROVED,
+    approveLabel: 'Approve & mark Ready',
+  },
+});
+
+// After principal approval, only the clerk can mark the request as collected.
+const COLLECT_ROLE = ROLES.CLERK;
+
+const ACTIVE_STATUSES = Object.freeze([
+  STATUSES.SUBMITTED,
+  STATUSES.CLERK_APPROVED,
+  STATUSES.HOD_APPROVED,
+  STATUSES.PRINCIPAL_APPROVED,
+]);
+
+const REMINDER_STATUSES = ACTIVE_STATUSES;
+
+const TERMINAL_STATUSES = Object.freeze([STATUSES.COLLECTED, STATUSES.REJECTED]);
+
 const HISTORY_ACTIONS = Object.freeze({
   SUBMIT: 'SUBMIT',
   APPROVE: 'APPROVE',
   REJECT: 'REJECT',
   COLLECT: 'COLLECT',
+  SCAN: 'SCAN',
+});
+
+const HISTORY_ACTION_LABELS = Object.freeze({
+  SUBMIT: 'Submitted',
+  APPROVE: 'Approved',
+  REJECT: 'Rejected',
+  COLLECT: 'Collected',
+  SCAN: 'File reached desk',
 });
 
 const NOTIFICATION_TYPES = Object.freeze({
@@ -60,18 +113,25 @@ const NOTIFICATION_TYPES = Object.freeze({
   REMINDER: 'REMINDER',
 });
 
-const REMINDER_AFTER_DAYS = Number(process.env.REMINDER_DAYS) || 3;
-const REMINDER_CRON = process.env.REMINDER_CRON || '0 9 * * *';
+const READY_MESSAGE = 'vandhu vaangikonga';
 
 module.exports = {
   ROLES,
+  STAFF_ROLES,
+  MANAGEABLE_STAFF_ROLES,
   ROLE_LABELS,
+  ROLE_HOME,
   CERTIFICATE_TYPES,
   CERTIFICATE_TYPE_LABELS,
   STATUSES,
   STATUS_LABELS,
+  STAGE_RULES,
+  COLLECT_ROLE,
+  ACTIVE_STATUSES,
+  REMINDER_STATUSES,
+  TERMINAL_STATUSES,
   HISTORY_ACTIONS,
+  HISTORY_ACTION_LABELS,
   NOTIFICATION_TYPES,
-  REMINDER_AFTER_DAYS,
-  REMINDER_CRON,
+  READY_MESSAGE,
 };
