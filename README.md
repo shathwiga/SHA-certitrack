@@ -214,7 +214,36 @@ Tip: use a phone/another browser profile or incognito window for the public page
 
 ---
 
-## 6. Exposing the app with a Cloudflare quick tunnel
+## 6. Host on Vercel (demo mode)
+
+This project includes `api/index.js` and `vercel.json`, so it can be deployed on Vercel as a Node.js Function.
+
+**Important — Vercel demo mode limits:**
+- Vercel's filesystem is read-only except `/tmp`, so the SQLite database file is created in `/tmp` on a cold start and seeded with the default demo accounts.
+- Requests, users and notifications are **temporary** — they can reset when Vercel recycles the function or you redeploy. For permanent data, use a hosted database (e.g. Turso/Postgres) instead of local SQLite.
+- The `node-cron` background job does not run on serverless. The admin **Run reminder check now** button still works.
+- Because the database is fresh on Vercel, login with the **default demo passwords** from section 3 (after `seed`), not the rotated local passwords in `.demo-credentials.txt`.
+
+### Deploy steps
+
+1. Push the project to GitHub (see section 3 commands / repo setup).
+2. Open [vercel.com](https://vercel.com) → **Add New → Project** → import your GitHub repo.
+3. Framework Preset: **Other** (Vercel auto-detects the `api/` folder and `vercel.json`).
+4. Add Environment Variables (Project Settings → Environment Variables):
+   - `SESSION_SECRET` = any long random string
+   - `PUBLIC_URL` = `https://your-project-name.vercel.app` (optional — if omitted, the app uses Vercel's deployment URL automatically)
+   - `COOKIE_SECURE` = `auto`
+   - `STUCK_DAYS` = `3`
+5. Click **Deploy**. Open the `https://your-project-name.vercel.app` URL.
+6. Login with `admin@certitrack.test` / `Admin@12345` (or mentor/ad/dean/HOD/student demo accounts from the table in section 3).
+
+If you edit Environment Variables after deploying, click **Redeploy** so the new values are picked up.
+
+> Note: `api/index.js` also seeds the demo data when the `/tmp/certitrack.db` file is missing. The default demo accounts are for college demonstration only — don't use them for a real college deployment.
+
+---
+
+## 7. Exposing the app with a Cloudflare quick tunnel
 
 Quick tunnels are **temporary** and get a new random `https://<words>.trycloudflare.com` address every time you start them.
 
@@ -295,13 +324,16 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 
 ---
 
-## 7. Project structure
+## 8. Project structure
 
 ```text
 SHA CertiTrack/
 ├─ AGENTS.md                  # spec + build plan + progress
 ├─ README.md
 ├─ package.json
+├─ vercel.json                # Vercel function rewrite + bundled view/static files
+├─ api/
+│  └─ index.js                # Vercel serverless entry (temp SQLite + cold-start seed)
 ├─ .env.example               # PORT, PUBLIC_URL, SESSION_SECRET, COOKIE_SECURE, STUCK_DAYS, REMINDER_CRON
 ├─ server.js                  # starts the server + reminder cron
 ├─ data/                      # SQLite DB (gitignored, created at startup)
@@ -335,7 +367,7 @@ SHA CertiTrack/
 
 ---
 
-## 8. Notes and troubleshooting
+## 9. Notes and troubleshooting
 
 - **PowerShell `npm.ps1` blocked**: use `npm.cmd start`, `npm.cmd test`, etc., or use cmd.exe.
 - **Port already in use**: change `PORT` in `.env` and restart; update the tunnel command to the same port.

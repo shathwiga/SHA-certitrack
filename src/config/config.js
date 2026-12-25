@@ -7,7 +7,12 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const PORT = Number(process.env.PORT) || 3000;
 
 // Base address printed inside every QR code. No trailing slash.
-const PUBLIC_URL = (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// On Vercel (without PUBLIC_URL set), use the deployment's own HTTPS domain.
+const VERCEL_DOMAIN = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '';
+const DEFAULT_PUBLIC_URL = VERCEL_DOMAIN
+  ? `https://${VERCEL_DOMAIN.replace(/^https?:\/\//, '')}`
+  : 'http://localhost:3000';
+const PUBLIC_URL = (process.env.PUBLIC_URL || DEFAULT_PUBLIC_URL).replace(/\/+$/, '');
 
 const SESSION_SECRET = process.env.SESSION_SECRET || 'certitrack-dev-secret-change-me';
 const IS_DEFAULT_SESSION_SECRET = !process.env.SESSION_SECRET;

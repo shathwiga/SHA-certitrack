@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{public/**,src/views/**,src/db/schema.sql,node_modules/bootstrap/dist/**,node_modules/chart.js/dist/**,node_modules/html5-qrcode/**}"
+    }
+  }
+}

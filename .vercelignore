@@ -1,0 +1,11 @@
+# Local secrets and generated credentials must not be uploaded to Vercel.
+.env
+.env.*
+!.env.example
+.demo-credentials.txt
+.chat-summary.md
+data/
+logs/
+.tools/
+tests/
+*.log
