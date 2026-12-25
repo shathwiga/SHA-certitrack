@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 
 <%
-  const roleBadge = { admin: 'text-bg-dark', principal: 'text-bg-primary', hod: 'text-bg-info', clerk: 'text-bg-secondary' };
+  const roleBadge = { admin: 'text-bg-dark', dean: 'text-bg-primary', ad: 'text-bg-warning', hod: 'text-bg-info', mentor: 'text-bg-secondary' };
 %>
 
 <section class="py-4 py-lg-5 ct-page">
@@ -12,7 +12,7 @@
       <div>
         <a href="/admin/dashboard" class="small text-decoration-none">&larr; Back to dashboard</a>
         <h1 class="h2 fw-bold mt-2 mb-1">Staff Accounts</h1>
-        <p class="text-secondary mb-0">Create and manage Clerk, HOD, Principal and Admin accounts. Student accounts are created by students themselves on the registration page.</p>
+        <p class="text-secondary mb-0">Create and manage Mentor, HOD, Associate Dean (AD), Dean and Admin accounts. Student accounts are created by students themselves on the registration page.</p>
       </div>
       <a href="/admin/staff/new" class="btn btn-primary btn-lg px-4 align-self-start align-self-md-auto">+ Add Staff Account</a>
     </div>

@@ -190,25 +190,32 @@ function buildTimeline(request, history = listHistory(request.id)) {
 
   const decisionNodes = [
     {
-      key: 'clerk',
-      label: 'Clerk',
+      key: 'mentor',
+      label: 'Mentor',
       fromStatus: STATUSES.SUBMITTED,
-      pendingDetail: 'Waiting for clerk verification',
-      approvedDetail: (event) => `Approved by Clerk ${event.actor_name}`,
+      pendingDetail: 'Waiting for Mentor approval',
+      approvedDetail: (event) => `Approved by Mentor ${event.actor_name}`,
     },
     {
       key: 'hod',
       label: 'HOD',
-      fromStatus: STATUSES.CLERK_APPROVED,
+      fromStatus: STATUSES.MENTOR_APPROVED,
       pendingDetail: 'Waiting for HOD approval',
       approvedDetail: (event) => `Approved by HOD ${event.actor_name}`,
     },
     {
-      key: 'principal',
-      label: 'Principal',
+      key: 'ad',
+      label: 'AD',
       fromStatus: STATUSES.HOD_APPROVED,
-      pendingDetail: 'Waiting for principal approval',
-      approvedDetail: (event) => `Final approval by Principal ${event.actor_name}`,
+      pendingDetail: 'Waiting for AD (Associate Dean) approval',
+      approvedDetail: (event) => `Approved by Associate Dean (AD) ${event.actor_name}`,
+    },
+    {
+      key: 'dean',
+      label: 'Dean',
+      fromStatus: STATUSES.AD_APPROVED,
+      pendingDetail: 'Waiting for Dean approval',
+      approvedDetail: (event) => `Final approval by Dean ${event.actor_name}`,
     },
   ];
 
@@ -247,14 +254,14 @@ function buildTimeline(request, history = listHistory(request.id)) {
     };
   });
 
-  const principalApproval = findDecision(STATUSES.HOD_APPROVED);
-  if (principalApproval && principalApproval.action === HISTORY_ACTIONS.APPROVE) {
+  const deanApproval = findDecision(STATUSES.AD_APPROVED);
+  if (deanApproval && deanApproval.action === HISTORY_ACTIONS.APPROVE) {
     nodes.push({
       key: 'ready',
       label: 'Ready',
       state: 'done',
-      at: principalApproval.created_at,
-      formattedAt: formatIST(principalApproval.created_at),
+      at: deanApproval.created_at,
+      formattedAt: formatIST(deanApproval.created_at),
       detail: 'Certificate is Ready for collection',
     });
   } else {
@@ -302,19 +309,19 @@ function buildStatusPayload(request, history = listHistory(request.id)) {
     timeline: buildTimeline(request, history),
     rejectionReason: isRejected ? request.rejection_reason : null,
     rejectionAt: isRejected ? formatIST(request.rejected_at) : '',
-    readyMessage: request.status === STATUSES.PRINCIPAL_APPROVED ? READY_MESSAGE : null,
+    readyMessage: request.status === STATUSES.DEAN_APPROVED ? READY_MESSAGE : null,
     isTerminal: TERMINAL_STATUSES.includes(request.status),
     lastUpdated: formatIST(request.updated_at),
   };
 }
 
 // ---------------------------------------------------------------------------
-// Staff side (clerk, HOD, principal)
+// Staff side (mentor, HOD, AD, Dean)
 // ---------------------------------------------------------------------------
 
 function assertStaffActor(actor) {
   if (!actor || !STAFF_ROLES.includes(actor.role)) {
-    throw new HttpError(403, 'Only clerk, HOD or principal can use staff features.');
+    throw new HttpError(403, 'Only mentor, HOD, AD or Dean can use staff features.');
   }
 }
 
@@ -328,12 +335,14 @@ function getStaffPendingRequests(actor) {
   if (!actor || !STAFF_ROLES.includes(actor.role)) return [];
 
   let statuses = [];
-  if (actor.role === ROLES.CLERK) {
-    statuses = [STATUSES.SUBMITTED, STATUSES.PRINCIPAL_APPROVED];
+  if (actor.role === ROLES.MENTOR) {
+    statuses = [STATUSES.SUBMITTED, STATUSES.DEAN_APPROVED];
   } else if (actor.role === ROLES.HOD) {
-    statuses = [STATUSES.CLERK_APPROVED];
-  } else if (actor.role === ROLES.PRINCIPAL) {
+    statuses = [STATUSES.MENTOR_APPROVED];
+  } else if (actor.role === ROLES.AD) {
     statuses = [STATUSES.HOD_APPROVED];
+  } else if (actor.role === ROLES.DEAN) {
+    statuses = [STATUSES.AD_APPROVED];
   }
 
   const placeholders = statuses.map(() => '?').join(', ');
@@ -376,7 +385,7 @@ function getAllowedActions(request, actor) {
     return none('This request is already closed.');
   }
 
-  if (request.status === STATUSES.PRINCIPAL_APPROVED) {
+  if (request.status === STATUSES.DEAN_APPROVED) {
     if (actor.role === COLLECT_ROLE) {
       return {
         canApprove: false,
@@ -386,7 +395,7 @@ function getAllowedActions(request, actor) {
         reason: '',
       };
     }
-    return none('This request is Ready. Only the Clerk can mark it as Collected.');
+    return none('This request is Ready. Only the Mentor can mark it as Collected.');
   }
 
   const rule = STAGE_RULES[request.status];
@@ -405,17 +414,22 @@ function getAllowedActions(request, actor) {
 
 function getNotificationContent(nextStatus, requestNo, rejectionReason) {
   switch (nextStatus) {
-    case STATUSES.CLERK_APPROVED:
+    case STATUSES.MENTOR_APPROVED:
       return {
         title: 'Moved to HOD',
-        message: `Your request ${requestNo} was approved by the Clerk and sent to the HOD.`,
+        message: `Your request ${requestNo} was approved by the Mentor and sent to the HOD.`,
       };
     case STATUSES.HOD_APPROVED:
       return {
-        title: 'Moved to Principal',
-        message: `Your request ${requestNo} was approved by the HOD and sent to the Principal.`,
+        title: 'Moved to AD',
+        message: `Your request ${requestNo} was approved by the HOD and sent to the Associate Dean (AD).`,
       };
-    case STATUSES.PRINCIPAL_APPROVED:
+    case STATUSES.AD_APPROVED:
+      return {
+        title: 'Moved to Dean',
+        message: `Your request ${requestNo} was approved by the Associate Dean (AD) and sent to the Dean.`,
+      };
+    case STATUSES.DEAN_APPROVED:
       return {
         title: 'Certificate is Ready',
         message: READY_MESSAGE, // exact message requested: "Your certificate is ready. Please come and collect it."
@@ -465,9 +479,9 @@ function act(requestId, actor, action, payload = {}) {
 
     if (action === HISTORY_ACTIONS.COLLECT) {
       if (actor.role !== COLLECT_ROLE) {
-        throw new HttpError(403, 'Only the Clerk can mark a request as collected.');
+        throw new HttpError(403, 'Only the Mentor can mark a request as collected.');
       }
-      if (fromStatus !== STATUSES.PRINCIPAL_APPROVED) {
+      if (fromStatus !== STATUSES.DEAN_APPROVED) {
         throw new HttpError(409, 'Only Ready requests can be marked as collected.');
       }
 
@@ -661,8 +675,8 @@ function getAdminCounts() {
     .prepare(
       `SELECT
          COUNT(*) AS total,
-         COALESCE(SUM(CASE WHEN status IN ('SUBMITTED', 'CLERK_APPROVED', 'HOD_APPROVED') THEN 1 ELSE 0 END), 0) AS pending,
-         COALESCE(SUM(CASE WHEN status = 'PRINCIPAL_APPROVED' THEN 1 ELSE 0 END), 0) AS ready,
+         COALESCE(SUM(CASE WHEN status IN ('SUBMITTED', 'MENTOR_APPROVED', 'HOD_APPROVED', 'AD_APPROVED') THEN 1 ELSE 0 END), 0) AS pending,
+         COALESCE(SUM(CASE WHEN status = 'DEAN_APPROVED' THEN 1 ELSE 0 END), 0) AS ready,
          COALESCE(SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END), 0) AS rejected,
          COALESCE(SUM(CASE WHEN status = 'COLLECTED' THEN 1 ELSE 0 END), 0) AS collected
        FROM certificate_requests`
@@ -756,7 +770,7 @@ function getActiveRequestsForDemo() {
     .all(...REMINDER_STATUSES);
 }
 
-// Average time (in hours) spent at Clerk, HOD and Principal desks before a decision.
+// Average time (in hours) spent at Mentor, HOD, AD and Dean desks before a decision.
 function getDeskWaitAverages() {
   const rows = db
     .prepare(
@@ -769,15 +783,17 @@ function getDeskWaitAverages() {
 
   const lastStageTime = new Map();
   const totals = {
-    clerk: { sumMs: 0, count: 0 },
+    mentor: { sumMs: 0, count: 0 },
     hod: { sumMs: 0, count: 0 },
-    principal: { sumMs: 0, count: 0 },
+    ad: { sumMs: 0, count: 0 },
+    dean: { sumMs: 0, count: 0 },
   };
 
   const deskByFromStatus = {
-    [STATUSES.SUBMITTED]: 'clerk',
-    [STATUSES.CLERK_APPROVED]: 'hod',
-    [STATUSES.HOD_APPROVED]: 'principal',
+    [STATUSES.SUBMITTED]: 'mentor',
+    [STATUSES.MENTOR_APPROVED]: 'hod',
+    [STATUSES.HOD_APPROVED]: 'ad',
+    [STATUSES.AD_APPROVED]: 'dean',
   };
 
   for (const row of rows) {
@@ -807,22 +823,25 @@ function getDeskWaitAverages() {
   };
 
   return [
-    { key: 'clerk', label: 'Clerk', hours: toHours(totals.clerk) },
+    { key: 'mentor', label: 'Mentor', hours: toHours(totals.mentor) },
     { key: 'hod', label: 'HOD', hours: toHours(totals.hod) },
-    { key: 'principal', label: 'Principal', hours: toHours(totals.principal) },
+    { key: 'ad', label: 'AD', hours: toHours(totals.ad) },
+    { key: 'dean', label: 'Dean', hours: toHours(totals.dean) },
   ];
 }
 
 function getHolderLabel(request) {
   switch (request.status) {
     case STATUSES.SUBMITTED:
-      return 'Clerk';
-    case STATUSES.CLERK_APPROVED:
+      return 'Mentor';
+    case STATUSES.MENTOR_APPROVED:
       return `HOD (${request.department_code || 'Department'})`;
     case STATUSES.HOD_APPROVED:
-      return 'Principal';
-    case STATUSES.PRINCIPAL_APPROVED:
-      return 'Clerk (Ready for collection)';
+      return 'Associate Dean (AD)';
+    case STATUSES.AD_APPROVED:
+      return 'Dean';
+    case STATUSES.DEAN_APPROVED:
+      return 'Mentor (Ready for collection)';
     case STATUSES.COLLECTED:
       return 'Collected';
     case STATUSES.REJECTED:

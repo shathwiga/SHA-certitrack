@@ -18,7 +18,7 @@
     </div>
 
     <div class="alert alert-light border small mb-4" role="note">
-      <strong>Admin accounts cannot approve or reject requests.</strong> Only the role responsible for the current stage (Clerk, HOD or Principal) can take action. This page is for viewing and reporting only.
+      <strong>Admin accounts cannot approve or reject requests.</strong> Only the role responsible for the current stage (Mentor, HOD, AD or Dean) can take action. This page is for viewing and reporting only.
     </div>
 
     <div class="row g-4">
@@ -115,7 +115,7 @@
               <% } %>
               <% if (request.collected_at) { %>
                 <dt class="col-5">Collected</dt>
-                <dd class="col-7"><%= formatIST(request.collected_at) %><br><span class="text-secondary">by <%= request.collected_by_name || 'Clerk' %></span></dd>
+                <dd class="col-7"><%= formatIST(request.collected_at) %><br><span class="text-secondary">by <%= request.collected_by_name || 'Mentor' %></span></dd>
               <% } %>
             </dl>
           </div>

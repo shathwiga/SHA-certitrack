@@ -173,7 +173,7 @@ function newStaffForm(req, res) {
     title: 'Add Staff Account | SHA CertiTrack',
     mode: 'create',
     staff: null,
-    values: { name: '', email: '', role: 'clerk', departmentId: '' },
+    values: { name: '', email: '', role: 'mentor', departmentId: '' },
     formAction: '/admin/staff',
     formError: null,
     ...staffFormData(),

@@ -22,7 +22,7 @@ Also:
 
 ## Project Overview
 
-**SHA CertiTrack** is a QR-based college certificate tracking system. A student submits a certificate request, and the request moves through clerk, HOD, and principal approval. Each request gets one random unguessable QR token. Scanning the QR opens a public verification page showing the live status. When the certificate is ready, the student shows the QR pass at the counter and the clerk marks it as collected.
+**SHA CertiTrack** is a QR-based college certificate tracking system. A student submits a certificate request, and the request moves through Mentor, HOD, Associate Dean (AD), and Dean approval. Each request gets one random unguessable QR token. Scanning the QR opens a public verification page showing the live status. When the certificate is ready, the student shows the QR pass at the counter and their Mentor scans it to mark it as collected.
 
 ## Tech Stack (fixed)
 
@@ -33,8 +33,8 @@ Also:
 - `bcryptjs` for password hashing
 - `qrcode` for generating QR images
 - `html5-qrcode` for browser camera scanning
-- `node-cron` for the daily reminder job
-- `chart.js` for admin/principal dashboard charts
+- `node-cron` for the reminder job (hourly by default)
+- `chart.js` for admin dashboard charts
 - Built-in Node modules: `node:sqlite`, `node:crypto`, `node:fs`, `node:path`
 - No React, no TypeScript, no paid services, no external CDN. All frontend libraries are served locally.
 
@@ -43,9 +43,10 @@ Also:
 | Role | Purpose |
 | --- | --- |
 | `student` | Registers, submits certificate requests, tracks status, shows QR pass |
-| `clerk` | Verifies and approves `SUBMITTED` requests; marks `PRINCIPAL_APPROVED` requests as `COLLECTED` via QR scan |
-| `hod` | Approves/rejects `CLERK_APPROVED` requests **of their own department only** |
-| `principal` | Approves/rejects `HOD_APPROVED` requests |
+| `mentor` | Verifies and approves/rejects `SUBMITTED` requests; marks `DEAN_APPROVED` (Ready) requests as `COLLECTED` via QR scan |
+| `hod` | Approves/rejects `MENTOR_APPROVED` requests **of their own department only** |
+| `ad` | Associate Dean: approves/rejects `HOD_APPROVED` requests |
+| `dean` | Approves/rejects `AD_APPROVED` requests |
 | `admin` | Manages users and departments, views all requests and reports, receives reminder alerts. **Does not approve requests.** |
 
 ## Certificate Types (fixed, 3)
@@ -57,22 +58,24 @@ Also:
 ## Workflow / State Machine
 
 ```
-SUBMITTED -> CLERK_APPROVED -> HOD_APPROVED -> PRINCIPAL_APPROVED (shown as "Ready") -> COLLECTED
+SUBMITTED -> MENTOR_APPROVED -> HOD_APPROVED -> AD_APPROVED -> DEAN_APPROVED (shown as "Ready") -> COLLECTED
 ```
 
 | Current status | Responsible role | Allowed actions | Next status |
 | --- | --- | --- | --- |
-| `SUBMITTED` | `clerk` | Approve | `CLERK_APPROVED` |
-| `CLERK_APPROVED` | `hod` (request's department only) | Approve | `HOD_APPROVED` |
-| `HOD_APPROVED` | `principal` | Approve | `PRINCIPAL_APPROVED` |
-| `PRINCIPAL_APPROVED` | `clerk` | Mark collected (after QR scan) | `COLLECTED` |
-| `SUBMITTED` | `clerk` | Reject with reason | `REJECTED` |
-| `CLERK_APPROVED` | `hod` (request's department only) | Reject with reason | `REJECTED` |
-| `HOD_APPROVED` | `principal` | Reject with reason | `REJECTED` |
+| `SUBMITTED` | `mentor` | Approve | `MENTOR_APPROVED` |
+| `MENTOR_APPROVED` | `hod` (request's department only) | Approve | `HOD_APPROVED` |
+| `HOD_APPROVED` | `ad` (Associate Dean) | Approve | `AD_APPROVED` |
+| `AD_APPROVED` | `dean` | Approve | `DEAN_APPROVED` |
+| `DEAN_APPROVED` | `mentor` | Mark collected (after QR scan) | `COLLECTED` |
+| `SUBMITTED` | `mentor` | Reject with reason | `REJECTED` |
+| `MENTOR_APPROVED` | `hod` (request's department only) | Reject with reason | `REJECTED` |
+| `HOD_APPROVED` | `ad` | Reject with reason | `REJECTED` |
+| `AD_APPROVED` | `dean` | Reject with reason | `REJECTED` |
 
 - `COLLECTED` and `REJECTED` are terminal statuses. `REJECTED` is final; the student submits a fresh request if needed (default decision).
 - Reject reason is mandatory (non-empty).
-- Status label mapping for UI: `SUBMITTED` -> "Submitted", `CLERK_APPROVED` -> "Clerk Approved", `HOD_APPROVED` -> "HOD Approved", `PRINCIPAL_APPROVED` -> "Ready", `COLLECTED` -> "Collected", `REJECTED` -> "Rejected".
+- Status label mapping for UI: `SUBMITTED` -> "Submitted", `MENTOR_APPROVED` -> "Mentor Approved", `HOD_APPROVED` -> "HOD Approved", `AD_APPROVED` -> "AD Approved", `DEAN_APPROVED` -> "Ready", `COLLECTED` -> "Collected", `REJECTED` -> "Rejected".
 
 ## Rules (must never be broken)
 
@@ -80,24 +83,24 @@ SUBMITTED -> CLERK_APPROVED -> HOD_APPROVED -> PRINCIPAL_APPROVED (shown as "Rea
 2. Only the role responsible for the current stage can act. Enforce in `requestService`, not only by hiding buttons.
 3. HOD sees only their own department: queue, dashboard counts, request detail/history, and actions. Enforce in every query and single-request access check.
 4. Every stage action (`SUBMIT`, `APPROVE`, `REJECT`, `COLLECT`) is stored in `request_history` with actor (user), role snapshot, note/reason, and UTC time. Stage update + history insert + student notification happen in one SQLite transaction.
-5. If a request does not move for 3 days (72 hours) in `SUBMITTED`, `CLERK_APPROVED`, or `HOD_APPROVED`, remind the responsible staff and all active admins. Default: in-app notification once per stalled stage, daily cron job, plus an admin "run check now" helper for demos.
+5. If a request does not move for `STUCK_DAYS` days (default 3 = 72 hours) in `SUBMITTED`, `MENTOR_APPROVED`, `HOD_APPROVED`, `AD_APPROVED`, or `DEAN_APPROVED` (Ready), remind the responsible staff and all active admins. Default: in-app notification at most once per 24 hours per request, hourly cron job (`0 * * * *`), plus an admin "run check now" helper for demos.
 6. Admin cannot approve or reject requests. Admin manages users/departments and can view everything.
 7. QR verify page is public (no login) and looks up only by token. Invalid token shows a clear "not found" page.
 8. All timestamps are stored as ISO 8601 UTC strings and formatted for display in the UI.
 
 ## Default Decisions (chosen unless the user changes them later)
 
-- Collection is confirmed by a **clerk** scanning the student's QR pass at the counter (`PRINCIPAL_APPROVED` -> `COLLECTED`).
+- Collection is confirmed by a **mentor** scanning the student's QR pass at the counter (`DEAN_APPROVED` -> `COLLECTED`).
 - Rejected requests are final; student creates a new request.
-- Reminders are **in-app only** (no email), once per stalled stage, sent to responsible staff + all active admins. Cron runs daily at 9:00 AM (`0 9 * * *`); threshold 72 hours since `last_action_at`.
-- Responsible staff for reminders: `SUBMITTED` -> all active clerks; `CLERK_APPROVED` -> active HODs of the request's department; `HOD_APPROVED` -> all active principals. If no HOD exists for a department, admins still receive the reminder.
-- Students self-register (name, email, roll number, department, password). Admin creates all staff accounts. A default admin is created by the seed script.
+- Reminders are **in-app only** (no email), at most once per 24 hours per request (`last_reminded_at`), sent to responsible staff + all active admins. Cron runs hourly by default (`0 * * * *`, `REMINDER_CRON`) and once at startup; threshold is `STUCK_DAYS` days (default 3) since `last_action_at`. Stage moves reset `last_reminded_at`.
+- Responsible staff for reminders: `SUBMITTED` -> all active mentors; `MENTOR_APPROVED` -> active HODs of the request's department; `HOD_APPROVED` -> all active ADs; `AD_APPROVED` -> all active Deans; `DEAN_APPROVED` (Ready) -> all active mentors. If no HOD exists for a department, admins still receive the reminder.
+- Students self-register (name, email, roll number, department, password). Admin creates all staff accounts (mentor, HOD, AD, Dean, admin). A default admin is created by the seed script.
 - Request form has: certificate type + one `purpose` text box.
 - Public verify page shows: student name, roll number, department, certificate type, current status, stage dates/timeline, and request number.
 - Camera scanning needs `localhost` or HTTPS; staff scan page also allows pasting the token manually as a fallback.
 - Request number format: `CERT-YYYY-000N` (e.g. `CERT-2026-0001`).
-- Verification QR encodes `${BASE_URL}/verify/<qr_token>`.
-- Seed data for demos: 3 departments, admin, clerk, principal, 2 HODs, 2 students. Document demo credentials in README (demo only).
+- Verification QR encodes `${PUBLIC_URL}/scan/<qr_token>`.
+- Seed data for demos: 2 departments (CSE, ECE) and 9 accounts: admin, mentor, ad, dean, 2 HODs, 3 students. Document demo credentials in README (demo only).
 - Code style: CommonJS (`require`/`module.exports`), 2-space indentation, small focused modules.
 - On this Windows machine PowerShell may block `npm.ps1`; `npm.cmd` works. In cmd.exe plain `npm start` works. Document this in the final README.
 
@@ -136,14 +139,14 @@ SHA CertiTrack/
    │  ├─ authController.js
    │  ├─ publicController.js
    │  ├─ studentController.js
-   │  ├─ staffController.js  # shared by clerk/hod/principal
+   │  ├─ staffController.js  # shared by mentor/hod/ad/dean
    │  ├─ adminController.js
    │  └─ notificationController.js
    ├─ routes/
    │  ├─ authRoutes.js
    │  ├─ publicRoutes.js
    │  ├─ studentRoutes.js
-   │  ├─ staffRoutes.js      # /staff for clerk, hod, principal
+   │  ├─ staffRoutes.js      # mounted at /mentor, /hod, /ad, /dean
    │  ├─ adminRoutes.js
    │  └─ notificationRoutes.js
    ├─ jobs/reminderJob.js    # node-cron schedule + runnable --once
@@ -176,7 +179,7 @@ All timestamps stored as ISO 8601 UTC strings (SQLite `TEXT`).
 - `name` TEXT NOT NULL
 - `email` TEXT NOT NULL UNIQUE (case-insensitive)
 - `password_hash` TEXT NOT NULL
-- `role` TEXT NOT NULL CHECK in `student`, `clerk`, `hod`, `principal`, `admin`
+- `role` TEXT NOT NULL CHECK in `student`, `mentor`, `hod`, `ad`, `dean`, `admin`
 - `department_id` INTEGER NULL REFERENCES `departments(id)`
 - `roll_no` TEXT NULL UNIQUE
 - `is_active` INTEGER NOT NULL DEFAULT 1 (0/1)
@@ -205,7 +208,7 @@ All timestamps stored as ISO 8601 UTC strings (SQLite `TEXT`).
 ### `request_history`
 - `id` INTEGER PK AUTOINCREMENT
 - `request_id` INTEGER NOT NULL REFERENCES `certificate_requests(id)` ON DELETE CASCADE
-- `action` TEXT NOT NULL CHECK in `SUBMIT`, `APPROVE`, `REJECT`, `COLLECT`
+- `action` TEXT NOT NULL CHECK in `SUBMIT`, `APPROVE`, `REJECT`, `COLLECT`, `SCAN`
 - `from_status` TEXT NULL (NULL for `SUBMIT`) CHECK in statuses or NULL
 - `to_status` TEXT NOT NULL CHECK in statuses
 - `actor_id` INTEGER NOT NULL REFERENCES `users(id)`
@@ -231,30 +234,30 @@ All timestamps stored as ISO 8601 UTC strings (SQLite `TEXT`).
 - `notifications(user_id, is_read)`
 
 ### Reminder query logic
-Stalled when `status IN ('SUBMITTED','CLERK_APPROVED','HOD_APPROVED')` AND `now - last_action_at >= 72 hours` AND (`last_reminded_at IS NULL OR last_reminded_at < last_action_at`). Create `REMINDER` notifications for responsible staff + all active admins, then set `last_reminded_at = now`.
+Stalled when `status IN ('SUBMITTED','MENTOR_APPROVED','HOD_APPROVED','AD_APPROVED','DEAN_APPROVED')` AND `now - last_action_at >= STUCK_DAYS days` (default 3) AND `last_reminded_at IS NULL OR last_reminded_at <= now - 24 hours`. Create `REMINDER` notifications for responsible staff + all active admins, then set `last_reminded_at = now`. Stage moves reset `last_reminded_at` to NULL.
 
 ## Pages
 
 ### Public
 - `/` home/landing (done in Step 1)
 - `/login`, `/register` (student self-registration only)
-- `/verify/:token` public QR verification page (valid/invalid, status, timeline, student name, roll no, dept, type, request no)
-- `/scan` public camera scan page that redirects to `/verify/:token`
+- `/scan/:token` public QR verification page (valid/invalid, status, timeline, student name, roll no, dept, type, request no)
+- `/scan` public camera scan page that redirects to `/scan/:token`
 
 ### Student (`/student/...`)
 - Dashboard: my requests, status badges, unread count, "New request" button
 - New request form: certificate type + purpose
 - Request detail: live timeline/history, rejection reason if any, QR code image, printable QR pass
 
-### Staff (`/staff/...`, shared by clerk, hod, principal)
+### Staff (`/mentor/...`, `/hod/...`, `/ad/...`, `/dean/...`; same staff templates)
 - Dashboard: pending queue, stats, stale (>3 days) highlight
 - Queue: only the requests this role can act on (HOD filtered to own department)
 - Review page: details, full history, Approve/Reject (reason); buttons/actions depend on role + current status
-- Scan page: html5-qrcode scanner; clerk scans a `PRINCIPAL_APPROVED` QR and marks `COLLECTED`; manual token paste fallback
+- Scan page: html5-qrcode scanner; mentor scans a `DEAN_APPROVED` QR and marks `COLLECTED`; manual token paste fallback
 
 ### Admin (`/admin/...`)
 - Dashboard: Chart.js charts (status-wise, department-wise, type-wise)
-- Users: list, create staff (clerk/hod/principal/admin), assign department to HOD, activate/deactivate, reset password
+- Users: list, create staff (mentor/hod/ad/dean/admin), assign department to HOD, activate/deactivate, reset password
 - Departments: add/edit
 - All requests: read-only list + detail/history
 - Reminder card/button: "Run reminder check now" (same service as cron, for demos)
@@ -269,7 +272,7 @@ Stalled when `status IN ('SUBMITTED','CLERK_APPROVED','HOD_APPROVED')` AND `now 
 Folder structure, `package.json`, all packages installed, Express server on port 3000, SQLite connection + all 5 tables/indexes created on startup, common Bootstrap 5 header/footer layout (mobile friendly, local Bootstrap), polished home page, `.gitignore`, `.env.example`, initial git repo + commit.
 
 ### Step 2 - Seed data + shared helpers
-- `src/db/seed.js`: 3 departments, admin, clerk, principal, 2 HODs, 2 students (bcrypt hashed demo passwords). Idempotent / safe to re-run.
+- `src/db/seed.js`: 2 departments (CSE, ECE), admin, mentor, ad, dean, 2 HODs, 3 students (bcrypt hashed demo passwords). Idempotent / safe to re-run.
 - npm script `seed`; verify data; add basic helper for ISO timestamps if useful.
 
 ### Step 3 - Auth + layout polish
@@ -287,10 +290,10 @@ Folder structure, `package.json`, all packages installed, Express server on port
 
 ### Step 6 - Staff workflow
 - State machine in `requestService` for approve/reject with role + department enforcement, transactions, history, status-update notifications to student.
-- Shared staff dashboard/queue/review; clerk, HOD (dept-only), principal queues; reject reason validation.
+- Shared staff dashboard/queue/review; mentor, HOD (dept-only), AD, Dean queues; reject reason validation.
 
 ### Step 7 - QR collection
-- Staff scan page (`/staff/scan`): scan QR -> lookup request -> clerk confirms `COLLECTED`; history + notification; manual token fallback.
+- Staff scan pages (`/mentor/scan`, `/hod/scan`, `/ad/scan`, `/dean/scan`): scan QR -> lookup request -> mentor confirms `COLLECTED`; history + notification; manual token fallback.
 
 ### Step 8 - Admin module
 - Departments management, users management (create staff, activate/deactivate, reset password), all-requests list + read-only detail.
@@ -302,7 +305,7 @@ Folder structure, `package.json`, all packages installed, Express server on port
 - Admin "Run reminder check now" + CLI `npm run remind:once` for testing; test with backdated `last_action_at`.
 
 ### Step 10 - Final polish + docs + full test
-- Charts on principal dashboard if useful, responsive UI pass.
+- Charts on dean dashboard if useful, responsive UI pass.
 - Full role-by-role demo walkthrough, HOD isolation test, state machine negative tests, reminder test.
 - README with setup, demo accounts, test checklist, screenshots optional.
 - Final commit.
@@ -322,16 +325,19 @@ Folder structure, `package.json`, all packages installed, Express server on port
 
 ## Final Implementation Notes (built in full)
 
-All remaining steps were built in one go on user request. Final behaviour where it differs from the original plan above:
+All steps were built, then the workflow was updated on user request to the new hierarchy: **Mentor -> HOD -> AD (Associate Dean) -> Dean -> Ready -> Collected**. Final behaviour where it differs from the original plan above:
 
-- **Public QR URL**: `${PUBLIC_URL}/scan/${qr_token}` (not `/verify/<token>`). Public routes are `/scan` (camera + manual token) and `/scan/:token`. Invalid tokens return 404 with a friendly page. `PUBLIC_URL` comes from `.env` (default `http://localhost:3000`).
-- **Reminder job**: `node-cron` schedule from `REMINDER_CRON` (default `0 * * * *`, hourly) plus one run at server start. Threshold uses `STUCK_DAYS` from `.env` (default 3). Stuck stages are `SUBMITTED`, `CLERK_APPROVED`, `HOD_APPROVED`, and `PRINCIPAL_APPROVED` (Ready -> clerks + admins). Dedupe is **once per 24 hours per request** (`last_reminded_at`), reset on every stage move. Recipients: responsible desk's active staff (Clerk / HOD of the request department / Principal / Clerk for Ready) + all active admins; if a department has no HOD, admins still get it.
-- **Ready notification**: exact English student message `Your certificate is ready. Please come and collect it.` (title "Certificate is Ready").
+- **Workflow**: `SUBMITTED -> MENTOR_APPROVED -> HOD_APPROVED -> AD_APPROVED -> DEAN_APPROVED ("Ready") -> COLLECTED`; `REJECTED` is terminal from any active stage. Status labels: Submitted, Mentor Approved, HOD Approved, AD Approved, Ready, Collected, Rejected.
+- **Roles**: `student`, `mentor`, `hod`, `ad` (Associate Dean), `dean`, `admin`. Clerk and Principal were removed. Admin still cannot approve, reject or collect.
+- **Routes**: staff routes are mounted at `/mentor`, `/hod`, `/ad`, `/dean` (old `/clerk` and `/principal` are gone). Each role's scan page lives under its own prefix.
+- **Public QR URL**: `${PUBLIC_URL}/scan/${qr_token}`. Public routes are `/scan` (camera + manual token) and `/scan/:token`. Invalid tokens return 404 with a friendly page. `PUBLIC_URL` comes from `.env` (default `http://localhost:3000`).
+- **Reminder job**: `node-cron` schedule from `REMINDER_CRON` (default `0 * * * *`, hourly) plus one run at server start. Threshold uses `STUCK_DAYS` from `.env` (default 3). Stuck stages are all five active statuses. Dedupe is **once per 24 hours per request** (`last_reminded_at`), reset on every stage move. Recipients: responsible desk's active staff (Mentor / HOD of the request department / AD / Dean / Mentor for Ready) + all active admins; if a department has no HOD, admins still get it.
+- **Ready notification**: exact English student message `Your certificate is ready. Please come and collect it.` (title "Certificate is Ready"). Status updates notify the student; notifications are sent on every stage move.
 - **History actions**: `SUBMIT`, `APPROVE`, `REJECT`, `COLLECT`, and `SCAN` (staff desk receipt; does not change status). `request_history.action` CHECK includes `SCAN`.
-- **Student timeline**: courier-style steps `Clerk, HOD, Principal, Ready, Collected`; live page polls `/student/requests/:id/status` every 5 seconds; all times displayed in IST; terminal requests stop polling.
+- **Student timeline**: courier-style steps `Mentor, HOD, AD, Dean, Ready, Collected` (timeline keys `mentor`, `hod`, `ad`, `dean`, `ready`, `collected`); live page polls `/student/requests/:id/status` every 5 seconds; all times displayed in IST; terminal requests stop polling.
 - **A4 slip**: printable slip at `/student/requests/:id/slip` with QR image, student details and request number; print CSS hides nav/footer/buttons.
-- **Admin tools added**: `POST /admin/reminders/run`, `POST /admin/demo/backdate` (makes a request look `STUCK_DAYS + 1` days old), Chart.js bar chart of average waiting time (hours) at Clerk/HOD/Principal desks, search + status/type/department filters, CSV export (`/admin/requests.csv`) with formula-injection protection, staff management + password reset + enable/disable. Admin remains read-only for approvals.
+- **Admin tools added**: `POST /admin/reminders/run`, `POST /admin/demo/backdate` (makes a request look `STUCK_DAYS + 1` days old), Chart.js bar chart of average waiting time (hours) at Mentor/HOD/AD/Dean desks, search + status/type/department filters, CSV export (`/admin/requests.csv`) with formula-injection protection, staff management + password reset + enable/disable. Admin remains read-only for approvals.
 - **Security**: CSRF token in session, required as `_csrf` for all forms or `X-CSRF-Token` for scanner fetch; login session regeneration; `trust proxy = 1` and `COOKIE_SECURE=auto` so `Secure` cookie is set over the Cloudflare HTTPS tunnel while localhost HTTP still works; CSP `script-src 'self'` with all JS in `public/js`; parameterized queries; HOD department isolation and student ownership checks return 403/404 at the service layer.
 - **Password rotation**: `npm run rotate-demo-passwords` updates seeded accounts and writes `.demo-credentials.txt` (gitignored), used before exposing via tunnel.
-- **Tests**: `npm test` runs `tests/stage-rules.test.js`, `tests/reminders.test.js`, `tests/http-security.test.js` (48 tests) against temporary SQLite databases; all pass. README documents setup, demo accounts, walkthrough, reminders, tunnel and start-demo checklist.
-- Seed contains 2 departments (CSE, ECE) and 8 accounts (admin, clerk, principal, 2 HODs, 3 students).
+- **Tests**: `npm test` runs `tests/stage-rules.test.js`, `tests/reminders.test.js`, `tests/http-security.test.js` (49 tests) against temporary SQLite databases; all pass. README documents setup, demo accounts, walkthrough, reminders, tunnel and start-demo checklist.
+- **Seed**: 2 departments (CSE, ECE) and 9 accounts (admin, mentor, ad, dean, 2 HODs, 3 students). Because role/status CHECK constraints changed, delete old `data/certitrack.db*` and run `npm run seed`.

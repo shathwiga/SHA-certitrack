@@ -197,9 +197,10 @@ function listStaff() {
        ORDER BY
          CASE u.role
            WHEN 'admin' THEN 1
-           WHEN 'principal' THEN 2
-           WHEN 'hod' THEN 3
-           ELSE 4
+           WHEN 'dean' THEN 2
+           WHEN 'ad' THEN 3
+           WHEN 'hod' THEN 4
+           ELSE 5
          END,
          u.name COLLATE NOCASE`
     )

@@ -24,10 +24,10 @@
 
       <div class="row g-4">
         <div class="col-lg-8">
-          <div id="readyBanner" class="alert alert-success ct-ready-banner <%= request.status === 'PRINCIPAL_APPROVED' ? '' : 'd-none' %>" role="status">
+          <div id="readyBanner" class="alert alert-success ct-ready-banner <%= request.status === 'DEAN_APPROVED' ? '' : 'd-none' %>" role="status">
             <div class="ct-ready-word" id="readyBannerWord"><%= readyMessage %></div>
             <div class="fw-semibold">Your certificate is Ready!</div>
-            <div class="small">Show this QR pass at the certificate counter. The Clerk will scan it and mark your request as Collected.</div>
+            <div class="small">Show this QR pass at the certificate counter. Your Mentor will scan it and mark your request as Collected.</div>
           </div>
 
           <div id="rejectBanner" class="alert alert-danger <%= request.status === 'REJECTED' ? '' : 'd-none' %>" role="alert">
@@ -111,7 +111,7 @@
               </div>
               <a href="/student/requests/<%= request.id %>/slip" class="btn btn-primary w-100">Open Printable A4 Slip</a>
               <div class="small text-secondary mt-3">
-                Show this QR at the counter after the status becomes <strong>Ready</strong>. The Clerk scans it to confirm collection.
+                Show this QR at the counter after the status becomes <strong>Ready</strong>. Your Mentor scans it to confirm collection.
               </div>
             </div>
           </div>

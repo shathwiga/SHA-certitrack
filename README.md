@@ -1,6 +1,6 @@
 # SHA CertiTrack
 
-**QR-based college certificate tracking system** — a student submits a certificate request, the file moves through **Clerk → HOD → Principal → Ready**, and the student collects it by showing a QR pass at the counter. Anyone can scan the QR (no login) to see the live status.
+**QR-based college certificate tracking system** — a student submits a certificate request, the file moves through **Mentor → HOD → AD (Associate Dean) → Dean → Ready**, and the student collects it by showing a QR pass at the counter, where their **Mentor** scans it. Anyone can scan the QR (no login) to see the live status.
 
 Mini project built with **Node.js + Express + EJS + SQLite + Bootstrap 5**. No React, no TypeScript, no paid services, no CDN — every CSS/JS library is served locally from `node_modules`.
 
@@ -8,25 +8,31 @@ Mini project built with **Node.js + Express + EJS + SQLite + Bootstrap 5**. No R
 
 ## 1. Features
 
-- **Student**: self-register, login, apply for a certificate (type + reason), printable **A4 slip with QR**, courier-style **live timeline** (Clerk / HOD / Principal / Ready / Collected) that refreshes every 5 seconds without reloading the page, in-app notification with the Ready message **`Your certificate is ready. Please come and collect it.`**.
-- **Clerk**: sees `SUBMITTED` files (and `Ready` files waiting for collection), camera scan page (`html5-qrcode`) + manual request ID entry, Approve / Reject with reason, mark `Ready` files as **Collected**.
-- **HOD**: approves / rejects `CLERK_APPROVED` files **of their own department only** (queues, dashboards, review pages and scan lookups are all filtered).
-- **Principal**: approves / rejects `HOD_APPROVED` files.
-- **Admin**: never approves or rejects. Manages staff accounts (create / edit / enable-disable / reset password), dashboard counts, Chart.js bar chart of **average waiting time at each desk**, **stuck-files list** showing who holds each file, search + filters, **CSV export**, **Run reminder check now**, and a **demo backdate** option (makes a request look 4 days old).
+- **Student**: self-register, login, apply for a certificate (type + reason), printable **A4 slip with QR**, courier-style **live timeline** (Mentor / HOD / AD / Dean / Ready / Collected) that refreshes every 5 seconds without reloading the page, in-app notification with the Ready message **`Your certificate is ready. Please come and collect it.`**.
+- **Mentor**: sees `SUBMITTED` files (and `Ready` files waiting for collection), camera scan page (`html5-qrcode`) + manual entry, Approve / Reject with reason, marks `Ready` files as **Collected** after scanning the student's QR pass.
+- **HOD**: approves / rejects `MENTOR_APPROVED` files **of their own department only** (queues, dashboards, review pages and scan lookups are all filtered).
+- **Associate Dean (AD)**: approves / rejects `HOD_APPROVED` files and sends them to the Dean.
+- **Dean**: approves / rejects `AD_APPROVED` files. Approving makes the request **Ready** and notifies the student.
+- **Admin**: never approves or rejects. Manages staff accounts (create / edit / enable-disable / reset password), dashboard counts, Chart.js bar chart of **average waiting time at each desk** (Mentor / HOD / AD / Dean), **stuck-files list** showing who holds each file, search + filters, **CSV export**, **Run reminder check now**, and a **demo backdate** option (makes a request look 4 days old).
 - **Public**: `/scan` camera scanner page (with manual token box) and `/scan/:token` verification page showing student name, roll number, department, certificate type, live status and stage timeline. Invalid tokens show a friendly "Invalid or unknown QR code" page.
-- **Stuck-file reminders**: run **once at server start** and then **every hour** (`node-cron`). Files in `SUBMITTED`, `CLERK_APPROVED`, `HOD_APPROVED` or `PRINCIPAL_APPROVED` that have not moved for `STUCK_DAYS` days (default 3) trigger in-app `REMINDER` notifications to the responsible staff and all active admins — **at most once per 24 hours per request**.
+- **Stuck-file reminders**: run **once at server start** and then **every hour** (`node-cron`). Files in `SUBMITTED`, `MENTOR_APPROVED`, `HOD_APPROVED`, `AD_APPROVED` or `DEAN_APPROVED` (Ready) that have not moved for `STUCK_DAYS` days (default 3) trigger in-app `REMINDER` notifications to the responsible staff and all active admins — **at most once per 24 hours per request**.
 - **Security**: bcrypt password hashing, server-side session + login session regeneration, CSRF protection on **every** form (hidden `_csrf` field or `X-CSRF-Token` header for fetch), strict role checks in the service layer (never only hidden buttons), SQL parameters everywhere, CSP without inline scripts, account lockout after disable, and uniform 404 for other students' requests.
 
 ---
 
 ## 2. Roles and workflow
 
+```
+SUBMITTED → MENTOR_APPROVED → HOD_APPROVED → AD_APPROVED → DEAN_APPROVED ("Ready") → COLLECTED
+```
+
 | Current status | Responsible role | Action | Next status |
 | --- | --- | --- | --- |
-| `SUBMITTED` | `clerk` | Approve / Reject | `CLERK_APPROVED` / `REJECTED` |
-| `CLERK_APPROVED` | `hod` (own department only) | Approve / Reject | `HOD_APPROVED` / `REJECTED` |
-| `HOD_APPROVED` | `principal` | Approve / Reject | `PRINCIPAL_APPROVED` ("Ready") / `REJECTED` |
-| `PRINCIPAL_APPROVED` | `clerk` | Mark as Collected (after QR scan) | `COLLECTED` |
+| `SUBMITTED` | `mentor` | Approve / Reject | `MENTOR_APPROVED` / `REJECTED` |
+| `MENTOR_APPROVED` | `hod` (own department only) | Approve / Reject | `HOD_APPROVED` / `REJECTED` |
+| `HOD_APPROVED` | `ad` (Associate Dean) | Approve / Reject | `AD_APPROVED` / `REJECTED` |
+| `AD_APPROVED` | `dean` | Approve / Reject | `DEAN_APPROVED` ("Ready") / `REJECTED` |
+| `DEAN_APPROVED` | `mentor` | Mark as Collected (after QR scan) | `COLLECTED` |
 
 - `COLLECTED` and `REJECTED` are **final**. A rejected request cannot be revived — the student submits a fresh request.
 - Rejection reason is **mandatory** (non-empty text, max 1000 characters).
@@ -84,8 +90,9 @@ These are **local demo passwords only**. They are stored as bcrypt hashes in `da
 | Role | Email | Default password (after seed) |
 | --- | --- | --- |
 | admin | `admin@certitrack.test` | `Admin@12345` |
-| clerk | `clerk@certitrack.test` | `Clerk@12345` |
-| principal | `principal@certitrack.test` | `Principal@12345` |
+| mentor | `mentor@certitrack.test` | `Mentor@12345` |
+| ad (Associate Dean) | `ad@certitrack.test` | `Ad@12345` |
+| dean | `dean@certitrack.test` | `Dean@12345` |
 | hod (CSE) | `hod.cse@certitrack.test` | `HodCse@12345` |
 | hod (ECE) | `hod.ece@certitrack.test` | `HodEce@12345` |
 | student (CSE) | `student1@certitrack.test` | `Student@12345` |
@@ -116,6 +123,8 @@ npm.cmd run seed
 npm.cmd start
 ```
 
+> **Old workflow database?** The role and status CHECK constraints changed (Clerk/Principal → Mentor/AD/Dean). Delete old `data/certitrack.db*` and reseed before running this version.
+
 ---
 
 ## 4. Run tests
@@ -124,11 +133,11 @@ npm.cmd start
 npm.cmd test
 ```
 
-The automated suite uses **temporary SQLite databases** (never your real `data/certitrack.db`) and runs **48 tests**:
+The automated suite uses **temporary SQLite databases** (never your real `data/certitrack.db`) and runs **49 tests**:
 
-- `tests/stage-rules.test.js` — request creation/token, student isolation, stage rules, skipped stages, double approval, HOD department isolation, mandatory rejection reasons, terminal states, collection rules, admin cannot approve, queues, scan receipts, public token lookup, admin counts/averages, stuck list, CSV escaping, IST formatting.
-- `tests/reminders.test.js` — reminder recipients per stage, stage moves reset cooldown, 24-hour dedupe, terminal states never reminded, admins still reminded when a department has no HOD.
-- `tests/http-security.test.js` — real Express app on a random port: guest redirects, CSRF rejection on forms and scanner fetch, login for every role, cross-role 403 matrix, student registration validation and bcrypt hashing, student data isolation (404), public verify valid/invalid, full workflow through Clerk → HOD (CSE only) → Principal → Ready, exact English Ready notification (`Your certificate is ready. Please come and collect it.`), Clerk QR collection, admin dashboard/chart data/filters/CSV/read-only view, staff management with disable + re-enable, self-disable guard, admin backdate + reminder run, notification privacy, logout cookie clearing, 413 oversized body, malformed IDs.
+- `tests/stage-rules.test.js` — request creation/token, student isolation, stage rules, skipped stages, double approval, HOD department isolation, mandatory rejection reasons, terminal states, Mentor collection rules, admin cannot approve, queues, scan receipts, public token lookup, admin counts/averages, stuck list, CSV escaping, IST formatting.
+- `tests/reminders.test.js` — reminder recipients per stage (Mentor / HOD / AD / Dean / Mentor for Ready), stage moves reset cooldown, 24-hour dedupe, terminal states never reminded, admins still reminded when a department has no HOD.
+- `tests/http-security.test.js` — real Express app on a random port: guest redirects, CSRF rejection on forms and scanner fetch, login for every role, cross-role 403 matrix, student registration validation and bcrypt hashing, student data isolation (404), public verify valid/invalid, full workflow through Mentor → HOD (CSE only) → AD → Dean → Ready, exact English Ready notification (`Your certificate is ready. Please come and collect it.`), Mentor QR collection, admin dashboard/chart data/filters/CSV/read-only view, staff management with disable + re-enable, self-disable guard, admin backdate + reminder run, notification privacy, logout cookie clearing, 413 oversized body, malformed IDs.
 
 Useful helper for reminder demos in cmd/CI:
 
@@ -148,49 +157,60 @@ Tip: use a phone/another browser profile or incognito window for the public page
 2. **New Request** → choose certificate type and type a reason → submit.
 3. You land on the **printable A4 slip**. It contains your details, request number, and a QR code whose link starts with `PUBLIC_URL`.
    Click **Print A4 Slip** (or `Ctrl+P`) — the navbar, buttons and footer are hidden on print; only the slip prints.
-4. Open **My Requests → View live status**. The courier timeline has 5 steps: Clerk, HOD, Principal, Ready, Collected. It refreshes every 5 seconds automatically (no page reload) and times are in **IST**.
-5. When the Principal approves, the page shows **"Your certificate is Ready!"** with **"Your certificate is ready. Please come and collect it."**, and the bell icon shows an unread notification.
+4. Open **My Requests → View live status**. The courier timeline has 6 steps: Mentor, HOD, AD, Dean, Ready, Collected. It refreshes every 5 seconds automatically (no page reload) and times are in **IST**.
+5. When the Dean approves, the page shows **"Your certificate is Ready!"** with **"Your certificate is ready. Please come and collect it."**, and the bell icon shows an unread notification.
 
-### B. Clerk flow
+### B. Mentor flow
 
-1. Login as `clerk`. Dashboard lists `SUBMITTED` files and `Ready` files waiting for collection.
-2. On a `SUBMITTED` file open **Review** → **Approve** (moves to `CLERK_APPROVED`) or **Reject** with a mandatory reason.
-3. **Scan page** (`/clerk/scan`): allow camera permission, or use **Manual Entry** fallback (full QR link, token, `CERT-2026-0001`, or numeric request ID).
-4. Scanning opens the request review page and records **"File received at Clerk desk"** in history. It never changes the status by itself.
-5. When the request is `Ready` (`PRINCIPAL_APPROVED`), scan the student's QR pass (or enter the ID) and click **Mark as Collected**. Status becomes `COLLECTED` (final).
+1. Login as `mentor`. Dashboard lists `SUBMITTED` files and `Ready` (`DEAN_APPROVED`) files waiting for collection.
+2. On a `SUBMITTED` file open **Review** → **Approve** (moves to `MENTOR_APPROVED`) or **Reject** with a mandatory reason.
+3. **Scan page** (`/mentor/scan`): allow camera permission, or use **Manual Entry** fallback (full QR link, token, `CERT-2026-0001`, or numeric request ID).
+4. Scanning opens the request review page and records **"File received at Mentor desk"** in history. It never changes the status by itself.
+5. When the request is `Ready` (`DEAN_APPROVED`), scan the student's QR pass (or enter the ID) and click **Mark as Collected**. Status becomes `COLLECTED` (final).
 
 ### C. HOD flow (department isolation)
 
-1. Login as `hod.cse` → dashboard shows only CSE requests waiting at `CLERK_APPROVED`.
-2. Open a CSE request after the Clerk approves → Approve or Reject with reason.
+1. Login as `hod.cse` → dashboard shows only CSE requests waiting at `MENTOR_APPROVED`.
+2. Open a CSE request after the Mentor approves → Approve or Reject with reason.
 3. Try logging in as `hod.ece` and opening the CSE request URL directly → **403**. ECE requests are invisible to the CSE HOD queue and cannot be acted on or scanned.
 
-### D. Principal flow
+### D. AD (Associate Dean) flow
 
-1. Login as `principal` → dashboard lists `HOD_APPROVED` files.
+1. Login as `ad` → dashboard lists `HOD_APPROVED` files.
+2. Approve → `AD_APPROVED` (forwarded to the Dean), or Reject with reason.
+
+### E. Dean flow
+
+1. Login as `dean` → dashboard lists `AD_APPROVED` files.
 2. Approve → `Ready` (student is notified with **"Your certificate is ready. Please come and collect it."**), or Reject with reason.
 
-### E. Admin flow
+### F. Admin flow
 
-1. Login as `admin` → dashboard shows **Total / Pending / Ready / Rejected** counts, the **Chart.js bar chart** of average hours spent at Clerk, HOD and Principal desks, the **Stuck Files** card, search + status/type/department filters, and **Export CSV (same filters)**.
-2. **Manage Staff / + Add Staff**: create clerk/HOD/principal/admin, assign department to HOD, edit, reset password, disable/re-enable. Disabled accounts are logged out on their next request and cannot login. Self-disable and changing your own admin role are blocked, and the last active admin is protected.
+1. Login as `admin` → dashboard shows **Total / Pending / Ready / Rejected** counts, the **Chart.js bar chart** of average hours spent at Mentor, HOD, AD and Dean desks, the **Stuck Files** card, search + status/type/department filters, and **Export CSV (same filters)**.
+2. **Manage Staff / + Add Staff**: create mentor/HOD/AD/dean/admin, assign department to HOD, edit, reset password, disable/re-enable. Disabled accounts are logged out on their next request and cannot login. Self-disable and changing your own admin role are blocked, and the last active admin is protected.
 3. Admin request view is **read-only** (no Approve/Reject/Collect buttons or routes).
 
-### F. Public verification and scanning
+### G. Public verification and scanning
 
 1. Open `/scan` (camera) or directly `/scan/<token>`.
 2. Valid token → status card with student name, roll number, department, certificate type, status badge and the stage timeline. No login required. Email and purpose are **not** shown.
 3. Invalid/guessable token (e.g. request number, short string, wrong token) → **404 "Invalid or unknown QR code"** page.
 
-### G. Stuck-file reminder demo
+### H. Stuck-file reminder demo
 
 1. As a student, submit a fresh request (status `SUBMITTED`).
 2. Login as **admin** → in **Stuck-file Reminders**, choose the request under "Demo option: make a request look 4 days old" → **Backdate selected request**. (This sets `last_action_at` to `STUCK_DAYS + 1` days ago.)
-3. The request appears in **Stuck Files** with holder **Clerk**.
-4. Click **Run reminder check now** → `REMINDER` notifications are created for all active **clerk** accounts and all active **admins** (not for the student, HOD or Principal at this stage).
+3. The request appears in **Stuck Files** with holder **Mentor**.
+4. Click **Run reminder check now** → `REMINDER` notifications are created for all active **mentor** accounts and all active **admins** (not for the student, HOD, AD or Dean at this stage).
 5. Click **Run reminder check now** again immediately → 0 new reminders sent (dedupe within 24 hours).
-6. Login as clerk and open the bell/notifications page to see **"Stuck file reminder: CERT-..."**.
-7. Rotate the demo: after the file moves to `CLERK_APPROVED`, backdate again → reminders go to active **HODs of the request's department** + active **admins** (if a department has no HOD, admins still get it). At `HOD_APPROVED` → active **principals** + active admins. At `PRINCIPAL_APPROVED` → active **clerks** + active admins.
+6. Login as mentor and open the bell/notifications page to see **"Stuck file reminder: CERT-..."**.
+7. Rotate the demo through the stages:
+   - `SUBMITTED` → active **mentors** + active admins.
+   - `MENTOR_APPROVED` → active **HODs of the request's department** + active admins.
+   - `HOD_APPROVED` → active **ADs** + active admins.
+   - `AD_APPROVED` → active **Deans** + active admins.
+   - `DEAN_APPROVED` (Ready) → active **mentors** + active admins.
+   If a department has no HOD, admins still get the reminder.
 
 ---
 
@@ -261,7 +281,7 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 
 ### Start-demo checklist
 
-- [ ] `npm.cmd test` passes (48/48).
+- [ ] `npm.cmd test` passes (49/49).
 - [ ] Database seeded and clean (`npm.cmd run seed` if needed).
 - [ ] `.env` has `PUBLIC_URL` = current tunnel URL, random `SESSION_SECRET`, `COOKIE_SECURE=auto`.
 - [ ] Demo passwords rotated (`npm.cmd run rotate-demo-passwords`) before exposing.
@@ -269,7 +289,7 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 - [ ] Tunnel is running (`Registered tunnel connection`).
 - [ ] Login as each role once to check the dashboards.
 - [ ] Student request → slip QR uses the `https://...trycloudflare.com` link → print works.
-- [ ] Clerk → HOD (own dept) → Principal → Ready → student sees "Your certificate is ready. Please come and collect it." → Clerk marks Collected.
+- [ ] Mentor → HOD (own dept) → AD → Dean → Ready → student sees "Your certificate is ready. Please come and collect it." → Mentor marks Collected.
 - [ ] Public verify works on a phone without login; invalid token shows the not-found page.
 - [ ] Admin dashboard chart, filters, CSV, backdate + Run reminder check now, bell notification.
 
@@ -307,7 +327,7 @@ SHA CertiTrack/
    ├─ middleware/             # auth, csrf, viewLocals
    ├─ services/               # requestService (state machine), userService, notificationService, qrService, reminderService
    ├─ controllers/            # auth, public, student, staff, admin, notification
-   ├─ routes/                 # auth, public, student, staff (mounted at /clerk, /hod, /principal), admin, notification
+   ├─ routes/                 # auth, public, student, staff (mounted at /mentor, /hod, /ad, /dean), admin, notification
    ├─ jobs/                   # reminderJob (node-cron), runReminderOnce CLI
    ├─ utils/                  # httpError, time (IST), flash, validation, csv
    └─ views/                  # EJS pages + partials

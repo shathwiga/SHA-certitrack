@@ -226,10 +226,11 @@ test('protected pages redirect guests to login', async () => {
   for (const protectedPath of [
     '/student/dashboard',
     '/student/requests/new',
-    '/clerk/dashboard',
-    '/clerk/scan',
+    '/mentor/dashboard',
+    '/mentor/scan',
     '/hod/dashboard',
-    '/principal/dashboard',
+    '/ad/dashboard',
+    '/dean/dashboard',
     '/admin/dashboard',
     '/admin/staff',
     '/notifications',
@@ -286,10 +287,11 @@ test('every role can login and lands on its own dashboard with safe session cook
   session.student1 = await loginAs('student1@test.local', 'StudentPass1', '/student/dashboard');
   session.student2 = await loginAs('student2@test.local', 'StudentPass1', '/student/dashboard');
   session.student3 = await loginAs('student3@test.local', 'StudentPass1', '/student/dashboard');
-  session.clerk = await loginAs('clerk@test.local', 'ClerkPass1', '/clerk/dashboard');
+  session.mentor = await loginAs('mentor@test.local', 'MentorPass1', '/mentor/dashboard');
   session.hodCse = await loginAs('hod.cse@test.local', 'HodCsePass1', '/hod/dashboard');
   session.hodEce = await loginAs('hod.ece@test.local', 'HodEcePass1', '/hod/dashboard');
-  session.principal = await loginAs('principal@test.local', 'PrincipalPass1', '/principal/dashboard');
+  session.ad = await loginAs('ad@test.local', 'AdPass1', '/ad/dashboard');
+  session.dean = await loginAs('dean@test.local', 'DeanPass1', '/dean/dashboard');
   session.admin = await loginAs('admin@test.local', 'AdminPass1', '/admin/dashboard');
 
   // SESSION cookie flags on HTTP (auto mode -> not Secure on plain HTTP, but HttpOnly etc.).
@@ -304,8 +306,9 @@ test('every role can login and lands on its own dashboard with safe session cook
   assert.ok(!/;\s*Secure\b/i.test(cookieText), 'Cookie must not be Secure on plain HTTP');
   assert.match(session.student1.home.text, /Hello, Test Student One/);
   assert.match(session.hodCse.home.text, /CSE/);
-  assert.match(session.clerk.home.text, /Files waiting at the Clerk desk/);
-  assert.match(session.principal.home.text, /Requests waiting for Principal approval/);
+  assert.match(session.mentor.home.text, /Requests waiting at the Mentor desk/);
+  assert.match(session.ad.home.text, /Requests waiting for AD approval/);
+  assert.match(session.dean.home.text, /Requests waiting for Dean approval/);
 });
 
 // ---------------------------------------------------------------------------
@@ -316,23 +319,27 @@ test('each role is blocked from every other role pages', async () => {
   const matrix = {
     student1: {
       allowed: ['/student/dashboard', '/student/requests/new', '/notifications', '/scan'],
-      forbidden: ['/clerk/dashboard', '/clerk/scan', '/hod/dashboard', '/principal/dashboard', '/admin/dashboard', '/admin/staff', '/admin/requests.csv'],
+      forbidden: ['/mentor/dashboard', '/mentor/scan', '/hod/dashboard', '/ad/dashboard', '/dean/dashboard', '/admin/dashboard', '/admin/staff', '/admin/requests.csv'],
     },
-    clerk: {
-      allowed: ['/clerk/dashboard', '/clerk/scan', '/notifications'],
-      forbidden: ['/student/dashboard', '/student/requests/new', '/hod/dashboard', '/principal/dashboard', '/admin/dashboard', '/admin/staff'],
+    mentor: {
+      allowed: ['/mentor/dashboard', '/mentor/scan', '/notifications'],
+      forbidden: ['/student/dashboard', '/student/requests/new', '/hod/dashboard', '/ad/dashboard', '/dean/dashboard', '/admin/dashboard', '/admin/staff'],
     },
     hodCse: {
       allowed: ['/hod/dashboard', '/hod/scan', '/notifications'],
-      forbidden: ['/student/dashboard', '/clerk/dashboard', '/principal/dashboard', '/admin/dashboard', '/admin/staff'],
+      forbidden: ['/student/dashboard', '/mentor/dashboard', '/mentor/scan', '/ad/dashboard', '/dean/dashboard', '/admin/dashboard', '/admin/staff'],
     },
-    principal: {
-      allowed: ['/principal/dashboard', '/principal/scan', '/notifications'],
-      forbidden: ['/student/dashboard', '/clerk/dashboard', '/hod/dashboard', '/admin/dashboard', '/admin/staff'],
+    ad: {
+      allowed: ['/ad/dashboard', '/ad/scan', '/notifications'],
+      forbidden: ['/student/dashboard', '/mentor/dashboard', '/mentor/scan', '/hod/dashboard', '/dean/dashboard', '/admin/dashboard', '/admin/staff'],
+    },
+    dean: {
+      allowed: ['/dean/dashboard', '/dean/scan', '/notifications'],
+      forbidden: ['/student/dashboard', '/mentor/dashboard', '/hod/dashboard', '/ad/dashboard', '/admin/dashboard', '/admin/staff'],
     },
     admin: {
       allowed: ['/admin/dashboard', '/admin/staff', '/admin/staff/new', '/notifications'],
-      forbidden: ['/student/dashboard', '/clerk/dashboard', '/hod/dashboard', '/principal/dashboard'],
+      forbidden: ['/student/dashboard', '/mentor/dashboard', '/hod/dashboard', '/ad/dashboard', '/dean/dashboard'],
     },
   };
 
@@ -487,7 +494,7 @@ test('student submits a request, gets A4 QR slip, live timeline page and status 
   assert.match(detail.text, /Live Status Timeline/);
   assert.match(detail.text, /Auto-refreshes every 5 seconds/);
   assert.match(detail.text, new RegExp(`data-status-url="/student/requests/${requestId}/status"`));
-  for (const label of ['Clerk', 'HOD', 'Principal', 'Ready', 'Collected']) {
+  for (const label of ['Mentor', 'HOD', 'AD', 'Dean', 'Ready', 'Collected']) {
     assert.match(detail.text, new RegExp(label));
   }
   assert.match(detail.text, /ct-tl-step is-pending/);
@@ -504,7 +511,7 @@ test('student submits a request, gets A4 QR slip, live timeline page and status 
   assert.equal(status.requestNo, requestNo);
   assert.deepEqual(
     status.timeline.map((n) => n.key),
-    ['clerk', 'hod', 'principal', 'ready', 'collected']
+    ['mentor', 'hod', 'ad', 'dean', 'ready', 'collected']
   );
   assert.ok(status.timeline.every((n) => n.state === 'pending'));
 
@@ -587,7 +594,7 @@ test('public /scan/:token shows live status without login and invalid tokens sho
 // 7. Staff workflow
 // ---------------------------------------------------------------------------
 
-test('wrong roles and CSRF are blocked at SUBMITTED; clerk approval moves to CLERK_APPROVED', async () => {
+test('wrong roles and CSRF are blocked at SUBMITTED; mentor approval moves to MENTOR_APPROVED', async () => {
   const statusBefore = await getStudentStatus(requestId, session.student1.client);
   assert.equal(statusBefore.status, 'SUBMITTED');
 
@@ -597,19 +604,24 @@ test('wrong roles and CSRF are blocked at SUBMITTED; clerk approval moves to CLE
   });
   assert.equal(res.status, 403);
 
-  res = await session.principal.client.post(`/principal/requests/${requestId}/approve`, {
-    _csrf: session.principal.csrf,
+  res = await session.ad.client.post(`/ad/requests/${requestId}/approve`, {
+    _csrf: session.ad.csrf,
+  });
+  assert.equal(res.status, 403);
+
+  res = await session.dean.client.post(`/dean/requests/${requestId}/approve`, {
+    _csrf: session.dean.csrf,
   });
   assert.equal(res.status, 403);
 
   // Admin cannot use staff routes at all.
-  res = await session.admin.client.post(`/clerk/requests/${requestId}/approve`, {
+  res = await session.admin.client.post(`/mentor/requests/${requestId}/approve`, {
     _csrf: session.admin.csrf,
   });
   assert.equal(res.status, 403);
 
-  // Clerk without CSRF token
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/approve`, {});
+  // Mentor without CSRF token
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/approve`, {});
   assert.equal(res.status, 403);
   assert.match(res.text, /CSRF/i);
 
@@ -623,28 +635,28 @@ test('wrong roles and CSRF are blocked at SUBMITTED; clerk approval moves to CLE
     1
   );
 
-  // Clerk approves
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/approve`, {
-    _csrf: session.clerk.csrf,
+  // Mentor approves
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/approve`, {
+    _csrf: session.mentor.csrf,
   });
   assert.equal(res.status, 302);
-  assert.equal(res.location, `/clerk/requests/${requestId}`);
+  assert.equal(res.location, `/mentor/requests/${requestId}`);
 
-  const afterClerk = await session.clerk.client.get(`/clerk/requests/${requestId}`);
-  assert.equal(afterClerk.status, 200);
-  assert.match(afterClerk.text, /Clerk Approved/);
-  assert.match(afterClerk.text, /Waiting for HOD action at this stage/);
-  assert.match(afterClerk.text, /Approved/);
+  const afterMentor = await session.mentor.client.get(`/mentor/requests/${requestId}`);
+  assert.equal(afterMentor.status, 200);
+  assert.match(afterMentor.text, /Mentor Approved/);
+  assert.match(afterMentor.text, /Waiting for HOD action at this stage/);
+  assert.match(afterMentor.text, /Approved/);
 
-  // Clerk cannot approve twice (double approval)
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/approve`, {
-    _csrf: session.clerk.csrf,
+  // Mentor cannot approve twice (double approval)
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/approve`, {
+    _csrf: session.mentor.csrf,
   });
   assert.equal(res.status, 403);
-  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'CLERK_APPROVED');
+  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'MENTOR_APPROVED');
 });
 
-test('HOD validates rejection reason, approves own department only, principal marks Ready', async () => {
+test('HOD validates rejection reason, approves own department only, AD and Dean move it to Ready', async () => {
   // HOD from another department cannot approve or view.
   let res = await session.hodEce.client.post(`/hod/requests/${requestId}/approve`, {
     _csrf: session.hodEce.csrf,
@@ -656,9 +668,9 @@ test('HOD validates rejection reason, approves own department only, principal ma
   // HOD CSE sees the review page with actions
   const review = await session.hodCse.client.get(`/hod/requests/${requestId}`);
   assert.equal(review.status, 200);
-  assert.match(review.text, /send to Principal/);
+  assert.match(review.text, /send to AD/);
   assert.match(review.text, /Reject Request/);
-  assert.match(review.text, /Clerk Approved/);
+  assert.match(review.text, /Mentor Approved/);
 
   // Empty / whitespace rejection reason is rejected, status unchanged.
   res = await session.hodCse.client.post(`/hod/requests/${requestId}/reject`, {
@@ -669,11 +681,11 @@ test('HOD validates rejection reason, approves own department only, principal ma
   assert.equal(res.location, `/hod/requests/${requestId}`);
   const reviewAgain = await session.hodCse.client.get(`/hod/requests/${requestId}`);
   assert.match(reviewAgain.text, /Rejection reason is required/);
-  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'CLERK_APPROVED');
+  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'MENTOR_APPROVED');
 
-  // Clerk cannot skip ahead while it waits for HOD.
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/approve`, {
-    _csrf: session.clerk.csrf,
+  // Mentor cannot skip ahead while it waits for HOD.
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/approve`, {
+    _csrf: session.mentor.csrf,
   });
   assert.equal(res.status, 403);
 
@@ -685,42 +697,62 @@ test('HOD validates rejection reason, approves own department only, principal ma
   assert.equal(res.location, `/hod/requests/${requestId}`);
   assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'HOD_APPROVED');
 
-  // HOD cannot approve twice; principal dashboard lists the request.
+  // HOD cannot approve twice; AD dashboard lists the request.
   res = await session.hodCse.client.post(`/hod/requests/${requestId}/approve`, {
     _csrf: session.hodCse.csrf,
   });
   assert.equal(res.status, 403);
 
-  const principalHome = await session.principal.client.get('/principal/dashboard');
-  assert.match(principalHome.text, new RegExp(requestNo));
+  const adHome = await session.ad.client.get('/ad/dashboard');
+  assert.match(adHome.text, new RegExp(requestNo));
 
-  const principalReview = await session.principal.client.get(`/principal/requests/${requestId}`);
-  assert.equal(principalReview.status, 200);
-  assert.match(principalReview.text, /mark Ready/);
+  const adReview = await session.ad.client.get(`/ad/requests/${requestId}`);
+  assert.equal(adReview.status, 200);
+  assert.match(adReview.text, /send to Dean/);
 
-  // Principal approves -> Ready
-  res = await session.principal.client.post(`/principal/requests/${requestId}/approve`, {
-    _csrf: session.principal.csrf,
+  // AD approves -> AD_APPROVED
+  res = await session.ad.client.post(`/ad/requests/${requestId}/approve`, {
+    _csrf: session.ad.csrf,
   });
   assert.equal(res.status, 302);
-  assert.equal(res.location, `/principal/requests/${requestId}`);
+  assert.equal(res.location, `/ad/requests/${requestId}`);
 
-  // Double approval by principal -> 409 Conflict, not a duplicate stage move.
-  res = await session.principal.client.post(`/principal/requests/${requestId}/approve`, {
-    _csrf: session.principal.csrf,
+  // AD cannot approve twice at the next stage.
+  res = await session.ad.client.post(`/ad/requests/${requestId}/approve`, {
+    _csrf: session.ad.csrf,
+  });
+  assert.equal(res.status, 403);
+
+  // Dean dashboard shows the request and the review page has the final action.
+  const deanHome = await session.dean.client.get('/dean/dashboard');
+  assert.match(deanHome.text, new RegExp(requestNo));
+  const deanReview = await session.dean.client.get(`/dean/requests/${requestId}`);
+  assert.equal(deanReview.status, 200);
+  assert.match(deanReview.text, /mark Ready/);
+
+  // Dean approves -> Ready
+  res = await session.dean.client.post(`/dean/requests/${requestId}/approve`, {
+    _csrf: session.dean.csrf,
+  });
+  assert.equal(res.status, 302);
+  assert.equal(res.location, `/dean/requests/${requestId}`);
+
+  // Double approval by Dean -> 409 Conflict, not a duplicate stage move.
+  res = await session.dean.client.post(`/dean/requests/${requestId}/approve`, {
+    _csrf: session.dean.csrf,
   });
   assert.equal(res.status, 409);
   assert.match(res.text, /already approved/i);
 
-  // Clerk cannot reject at Ready either.
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/reject`, {
-    _csrf: session.clerk.csrf,
+  // Mentor cannot reject at Ready either.
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/reject`, {
+    _csrf: session.mentor.csrf,
     reason: 'No longer needed',
   });
   assert.equal(res.status, 409);
 
   const status = await getStudentStatus(requestId, session.student1.client);
-  assert.equal(status.status, 'PRINCIPAL_APPROVED');
+  assert.equal(status.status, 'DEAN_APPROVED');
   assert.equal(status.statusLabel, 'Ready');
   assert.equal(status.readyMessage, 'Your certificate is ready. Please come and collect it.');
   assert.equal(status.isTerminal, false);
@@ -729,16 +761,17 @@ test('HOD validates rejection reason, approves own department only, principal ma
 
   const stages = db
     .prepare(
-      "SELECT action, from_status, to_status, actor_role FROM request_history WHERE request_id = ? ORDER BY id"
+      "SELECT action, from_status, to_status, actor_role FROM request_history WHERE request_id = ? AND action <> 'SCAN' ORDER BY id"
     )
     .all(requestId);
   assert.deepEqual(
     stages.map((row) => `${row.action}:${row.from_status || '-'}->${row.to_status}:${row.actor_role}`),
     [
       'SUBMIT:-->SUBMITTED:student',
-      'APPROVE:SUBMITTED->CLERK_APPROVED:clerk',
-      'APPROVE:CLERK_APPROVED->HOD_APPROVED:hod',
-      'APPROVE:HOD_APPROVED->PRINCIPAL_APPROVED:principal',
+      'APPROVE:SUBMITTED->MENTOR_APPROVED:mentor',
+      'APPROVE:MENTOR_APPROVED->HOD_APPROVED:hod',
+      'APPROVE:HOD_APPROVED->AD_APPROVED:ad',
+      'APPROVE:AD_APPROVED->DEAN_APPROVED:dean',
     ]
   );
 });
@@ -756,12 +789,13 @@ test('student page, bell and notifications show the exact Ready message', async 
   assert.match(notifications.text, /Certificate is Ready/);
   assert.match(notifications.text, /Your certificate is ready\. Please come and collect it\./);
   assert.match(notifications.text, /Moved to HOD/);
-  assert.match(notifications.text, /Moved to Principal/);
+  assert.match(notifications.text, /Moved to AD/);
+  assert.match(notifications.text, /Moved to Dean/);
 
   const dashboard = await s.client.get('/student/dashboard');
   const bell = /Notifications, (\d+) unread/.exec(dashboard.text);
   assert.ok(bell, 'Bell unread count should be rendered');
-  assert.ok(Number(bell[1]) >= 3, 'Student should have at least 3 unread notifications');
+  assert.ok(Number(bell[1]) >= 4, 'Student should have at least 4 unread notifications');
 
   // DB notification for Ready has the exact message
   const readyNote = db
@@ -777,48 +811,48 @@ test('student page, bell and notifications show the exact Ready message', async 
 // ---------------------------------------------------------------------------
 
 test('staff scan page loads local html5-qrcode and scanning records a desk receipt', async () => {
-  const clerk = session.clerk;
+  const mentor = session.mentor;
 
-  const scanPage = await clerk.client.get('/clerk/scan');
+  const scanPage = await mentor.client.get('/mentor/scan');
   assert.equal(scanPage.status, 200);
   assert.match(scanPage.text, /Camera Scanner/);
   assert.match(scanPage.text, /Manual Entry/);
   assert.match(scanPage.text, /\/vendor\/html5-qrcode\/html5-qrcode\.min\.js/);
   assert.match(scanPage.text, /\/js\/scanner\.js/);
-  assert.match(scanPage.text, /data-scan-url="\/clerk\/scan"/);
-  assert.match(scanPage.text, /action="\/clerk\/scan"/);
+  assert.match(scanPage.text, /data-scan-url="\/mentor\/scan"/);
+  assert.match(scanPage.text, /action="\/mentor\/scan"/);
 
   // Scanner fetch without CSRF header -> 403 JSON
-  let res = await clerk.client.postJson(
-    '/clerk/scan',
+  let res = await mentor.client.postJson(
+    '/mentor/scan',
     { code: qrToken },
     { headers: jsonHeaders() }
   );
   assert.equal(res.status, 403);
 
   // Valid scan via JSON (what the camera scanner script sends)
-  res = await clerk.client.postJson(
-    '/clerk/scan',
+  res = await mentor.client.postJson(
+    '/mentor/scan',
     { code: `https://certitrack.example.test/scan/${qrToken}` },
-    { headers: jsonHeaders({ 'X-CSRF-Token': clerk.csrf }) }
+    { headers: jsonHeaders({ 'X-CSRF-Token': mentor.csrf }) }
   );
   assert.equal(res.status, 200);
   const scanJson = JSON.parse(res.text);
   assert.equal(scanJson.ok, true);
-  assert.equal(scanJson.redirect, `/clerk/requests/${requestId}`);
+  assert.equal(scanJson.redirect, `/mentor/requests/${requestId}`);
 
   // Scanning records the desk receipt but does NOT change the stage.
-  const review = await clerk.client.get(`/clerk/requests/${requestId}`);
+  const review = await mentor.client.get(`/mentor/requests/${requestId}`);
   assert.equal(review.status, 200);
   assert.match(review.text, /File reached desk/);
-  assert.match(review.text, /File received at Clerk desk/);
+  assert.match(review.text, /File received at Mentor desk/);
   assert.match(review.text, /Mark as Collected/);
-  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'PRINCIPAL_APPROVED');
+  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'DEAN_APPROVED');
 
   // Manual form scan (normal POST) works too
-  res = await clerk.client.post('/clerk/scan', { _csrf: clerk.csrf, code: requestNo });
+  res = await mentor.client.post('/mentor/scan', { _csrf: mentor.csrf, code: requestNo });
   assert.equal(res.status, 302);
-  assert.equal(res.location, `/clerk/requests/${requestId}`);
+  assert.equal(res.location, `/mentor/requests/${requestId}`);
 
   // HOD from another department cannot scan/open this request.
   res = await session.hodEce.client.postJson(
@@ -834,10 +868,10 @@ test('staff scan page loads local html5-qrcode and scanning records a desk recei
   );
 
   // Unknown QR code -> 404 JSON, no crash
-  res = await clerk.client.postJson(
-    '/clerk/scan',
+  res = await mentor.client.postJson(
+    '/mentor/scan',
     { code: 'CERT-1999-0001' },
-    { headers: jsonHeaders({ 'X-CSRF-Token': clerk.csrf }) }
+    { headers: jsonHeaders({ 'X-CSRF-Token': mentor.csrf }) }
   );
   assert.equal(res.status, 404);
   assert.equal(JSON.parse(res.text).ok, false);
@@ -852,28 +886,32 @@ test('staff scan page loads local html5-qrcode and scanning records a desk recei
   assert.equal(JSON.parse(res.text).redirect, `/hod/requests/${requestId}`);
 });
 
-test('only clerk can mark Ready request Collected, and COLLECTED is final', async () => {
+test('only mentor can mark Ready request Collected, and COLLECTED is final', async () => {
   // Wrong roles cannot collect.
-  let res = await session.principal.client.post(`/principal/requests/${requestId}/collect`, {
-    _csrf: session.principal.csrf,
+  let res = await session.dean.client.post(`/dean/requests/${requestId}/collect`, {
+    _csrf: session.dean.csrf,
   });
   assert.equal(res.status, 403);
-  res = await session.admin.client.post(`/clerk/requests/${requestId}/collect`, {
+  res = await session.admin.client.post(`/mentor/requests/${requestId}/collect`, {
     _csrf: session.admin.csrf,
+  });
+  assert.equal(res.status, 403);
+  res = await session.ad.client.post(`/ad/requests/${requestId}/collect`, {
+    _csrf: session.ad.csrf,
   });
   assert.equal(res.status, 403);
   res = await session.hodCse.client.post(`/hod/requests/${requestId}/collect`, {
     _csrf: session.hodCse.csrf,
   });
   assert.equal(res.status, 403);
-  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'PRINCIPAL_APPROVED');
+  assert.equal((await getStudentStatus(requestId, session.student1.client)).status, 'DEAN_APPROVED');
 
-  // Clerk collects
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/collect`, {
-    _csrf: session.clerk.csrf,
+  // Mentor collects
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/collect`, {
+    _csrf: session.mentor.csrf,
   });
   assert.equal(res.status, 302);
-  assert.equal(res.location, `/clerk/requests/${requestId}`);
+  assert.equal(res.location, `/mentor/requests/${requestId}`);
 
   const status = await getStudentStatus(requestId, session.student1.client);
   assert.equal(status.status, 'COLLECTED');
@@ -884,21 +922,21 @@ test('only clerk can mark Ready request Collected, and COLLECTED is final', asyn
 
   const row = db.prepare('SELECT * FROM certificate_requests WHERE id = ?').get(requestId);
   assert.equal(row.status, 'COLLECTED');
-  assert.equal(row.collected_by, seeded.accounts.clerk.id);
+  assert.equal(row.collected_by, seeded.accounts.mentor.id);
   assert.ok(row.collected_at);
 
-  const detail = await session.clerk.client.get(`/clerk/requests/${requestId}`);
+  const detail = await session.mentor.client.get(`/mentor/requests/${requestId}`);
   assert.equal(detail.status, 200);
   assert.match(detail.text, /Collected/);
   assert.match(detail.text, /already closed/i);
 
   // Terminal: double collect / late approve are conflicts.
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/collect`, {
-    _csrf: session.clerk.csrf,
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/collect`, {
+    _csrf: session.mentor.csrf,
   });
   assert.equal(res.status, 409);
-  res = await session.clerk.client.post(`/clerk/requests/${requestId}/approve`, {
-    _csrf: session.clerk.csrf,
+  res = await session.mentor.client.post(`/mentor/requests/${requestId}/approve`, {
+    _csrf: session.mentor.csrf,
   });
   assert.equal(res.status, 409);
 
@@ -955,9 +993,10 @@ test('admin dashboard shows counts/chart/stuck tools, filters, CSV export and re
     'Stuck Files',
     'All Certificate Requests',
     '/admin/requests.csv',
-    'Clerk',
+    'Mentor',
     'HOD',
-    'Principal',
+    'AD',
+    'Dean',
   ]) {
     assert.ok(dash.text.includes(text), `Admin dashboard should include "${text}"`);
   }
@@ -972,7 +1011,7 @@ test('admin dashboard shows counts/chart/stuck tools, filters, CSV export and re
   assert.ok(valuesMatch);
   const decodedValues = valuesMatch[1].replace(/&quot;|&#34;/g, '"');
   const parsedValues = JSON.parse(decodedValues);
-  assert.equal(parsedValues.length, 3);
+  assert.equal(parsedValues.length, 4);
   assert.ok(parsedValues.every((value) => typeof value === 'number' && value >= 0));
 
   // Read-only request detail
@@ -1050,7 +1089,7 @@ test('admin can create, edit, disable and re-enable staff accounts with lockout 
 
   const list = await admin.client.get('/admin/staff');
   assert.equal(list.status, 200);
-  assert.match(list.text, /clerk@test\.local/);
+  assert.match(list.text, /mentor@test\.local/);
   assert.match(list.text, /Test HOD CSE/);
 
   const form = await admin.client.get('/admin/staff/new');
@@ -1172,7 +1211,7 @@ test('admin can create, edit, disable and re-enable staff accounts with lockout 
     _csrf: admin.csrf,
     name: 'Test Admin',
     email: 'admin@test.local',
-    role: 'clerk',
+    role: 'mentor',
     department_id: '',
     password: '',
   });
@@ -1185,7 +1224,7 @@ test('admin can create, edit, disable and re-enable staff accounts with lockout 
 // 11. Reminder check via admin button + notifications security
 // ---------------------------------------------------------------------------
 
-test('admin can backdate a request and run reminder check; reminders go to clerk + admin once', async () => {
+test('admin can backdate a request and run reminder check; reminders go to mentor + admin once', async () => {
   const s1 = session.student1;
   const admin = session.admin;
 
@@ -1202,7 +1241,7 @@ test('admin can backdate a request and run reminder check; reminders go to clerk
   const reminderRequestNo = /(CERT-\d{4}-\d{4,})/.exec(slip.text)[1];
 
   // Non-admin cannot run reminders
-  res = await session.clerk.client.post('/admin/reminders/run', { _csrf: session.clerk.csrf });
+  res = await session.mentor.client.post('/admin/reminders/run', { _csrf: session.mentor.csrf });
   assert.equal(res.status, 403);
 
   // Demo: make it look 4 days old (STUCK_DAYS + 1)
@@ -1214,7 +1253,7 @@ test('admin can backdate a request and run reminder check; reminders go to clerk
   const afterBackdate = await admin.client.get('/admin/dashboard');
   assert.match(afterBackdate.text, /now looks 4 days old/);
   assert.ok(afterBackdate.text.includes(reminderRequestNo));
-  assert.match(afterBackdate.text, /Clerk/);
+  assert.match(afterBackdate.text, /Mentor/);
 
   assert.equal(notificationsFor(reminderRequestId, 'REMINDER').length, 0);
 
@@ -1230,29 +1269,29 @@ test('admin can backdate a request and run reminder check; reminders go to clerk
   assert.equal(reminders.length, 2);
   assert.deepEqual(
     reminders.map((row) => row.user_id).sort((a, b) => a - b),
-    [seeded.accounts.clerk.id, seeded.accounts.admin.id].sort((a, b) => a - b)
+    [seeded.accounts.mentor.id, seeded.accounts.admin.id].sort((a, b) => a - b)
   );
   for (const row of reminders) {
     assert.match(row.title, new RegExp(reminderRequestNo));
     assert.match(row.message, /has not moved for 3\+ days/);
-    assert.match(row.message, /Clerk/);
+    assert.match(row.message, /Mentor/);
   }
-  // Student, HOD and principal do not receive the reminder.
+  // Student, HOD, AD and Dean do not receive the reminder.
   const studentReminder = db
     .prepare("SELECT COUNT(*) AS c FROM notifications WHERE request_id = ? AND type = 'REMINDER' AND user_id = ?")
     .get(reminderRequestId, seeded.accounts.student1.id).c;
   assert.equal(studentReminder, 0);
 
-  // Admin + clerk notification pages show it
+  // Admin + mentor notification pages show it
   const adminNotes = await admin.client.get('/notifications');
   assert.equal(adminNotes.status, 200);
   assert.match(adminNotes.text, /Stuck file reminder/);
   assert.ok(adminNotes.text.includes(reminderRequestNo));
 
-  const clerkNotes = await session.clerk.client.get('/notifications');
-  assert.equal(clerkNotes.status, 200);
-  assert.match(clerkNotes.text, /Stuck file reminder/);
-  assert.ok(clerkNotes.text.includes(reminderRequestNo));
+  const mentorNotes = await session.mentor.client.get('/notifications');
+  assert.equal(mentorNotes.status, 200);
+  assert.match(mentorNotes.text, /Stuck file reminder/);
+  assert.ok(mentorNotes.text.includes(reminderRequestNo));
 
   // Running again immediately: deduped, no new notifications.
   res = await admin.client.post('/admin/reminders/run', { _csrf: admin.csrf });
@@ -1263,9 +1302,9 @@ test('admin can backdate a request and run reminder check; reminders go to clerk
   assert.equal(notificationsFor(reminderRequestId, 'REMINDER').length, 2);
 
   // Staff pending queue marks it as stuck
-  const clerkHome = await session.clerk.client.get('/clerk/dashboard');
-  assert.ok(clerkHome.text.includes(reminderRequestNo));
-  assert.match(clerkHome.text, /Stuck/);
+  const mentorHome = await session.mentor.client.get('/mentor/dashboard');
+  assert.ok(mentorHome.text.includes(reminderRequestNo));
+  assert.match(mentorHome.text, /Stuck/);
 });
 
 test('notifications are private: users cannot mark other users notifications as read', async () => {

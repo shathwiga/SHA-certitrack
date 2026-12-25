@@ -2,8 +2,8 @@
 
 <%
   const list = requests || [];
-  const activeCount = list.filter(function (r) { return ['SUBMITTED', 'CLERK_APPROVED', 'HOD_APPROVED'].indexOf(r.status) !== -1; }).length;
-  const readyCount = list.filter(function (r) { return r.status === 'PRINCIPAL_APPROVED'; }).length;
+  const activeCount = list.filter(function (r) { return ['SUBMITTED', 'MENTOR_APPROVED', 'HOD_APPROVED', 'AD_APPROVED'].indexOf(r.status) !== -1; }).length;
+  const readyCount = list.filter(function (r) { return r.status === 'DEAN_APPROVED'; }).length;
   const collectedCount = list.filter(function (r) { return r.status === 'COLLECTED'; }).length;
 %>
 

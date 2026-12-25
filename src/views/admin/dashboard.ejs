@@ -32,7 +32,7 @@
           <div class="card-body">
             <div class="ct-stat-label">Pending</div>
             <div class="ct-stat-value text-primary"><%= counts.pending %></div>
-            <div class="small text-secondary">At Clerk / HOD / Principal</div>
+            <div class="small text-secondary">At Mentor / HOD / AD / Dean</div>
           </div>
         </div>
       </div>
@@ -68,7 +68,7 @@
               <canvas id="deskWaitChart"
                       data-labels="<%= JSON.stringify(chart.labels) %>"
                       data-values="<%= JSON.stringify(chart.hours) %>"
-                      aria-label="Bar chart of average waiting time at Clerk, HOD and Principal desks in hours"
+                      aria-label="Bar chart of average waiting time at Mentor, HOD, AD and Dean desks in hours"
                       role="img"></canvas>
             </div>
             <p class="small text-secondary mb-0 mt-3">

@@ -10,9 +10,9 @@ const steps = [
     text: 'Pick a certificate type, add the reason and get a unique QR pass.',
   },
   {
-    owner: 'Clerk',
-    title: 'Clerk verification',
-    text: 'Clerk checks the details and approves or rejects with a reason.',
+    owner: 'Mentor',
+    title: 'Mentor verification',
+    text: 'The Mentor checks the details and approves or rejects with a reason.',
   },
   {
     owner: 'HOD',
@@ -20,14 +20,19 @@ const steps = [
     text: 'The HOD reviews only requests from their own department.',
   },
   {
-    owner: 'Principal',
-    title: 'Final approval',
-    text: 'Principal approves and the request status becomes Ready.',
+    owner: 'AD',
+    title: 'Associate Dean approval',
+    text: 'The Associate Dean (AD) reviews and forwards the request to the Dean.',
   },
   {
-    owner: 'Clerk',
+    owner: 'Dean',
+    title: 'Final approval',
+    text: 'The Dean approves and the request status becomes Ready.',
+  },
+  {
+    owner: 'Mentor',
     title: 'Collect certificate',
-    text: 'Student shows the QR pass at the counter and the clerk marks it Collected.',
+    text: 'The student shows the QR pass and the Mentor scans it to mark it Collected.',
   },
 ];
 
@@ -56,8 +61,8 @@ const roles = [
     text: 'Submits requests, tracks every stage and shows the QR pass at the counter.',
   },
   {
-    code: 'CL',
-    title: 'Clerk',
+    code: 'MN',
+    title: 'Mentor',
     text: 'Verifies new requests and confirms collection using the QR pass.',
   },
   {
@@ -66,12 +71,17 @@ const roles = [
     text: 'Approves or rejects requests from their own department only.',
   },
   {
-    code: 'PR',
-    title: 'Principal',
+    code: 'AD',
+    title: 'Associate Dean (AD)',
+    text: 'Reviews HOD-approved requests and forwards them to the Dean.',
+  },
+  {
+    code: 'DN',
+    title: 'Dean',
     text: 'Gives the final approval that makes a certificate Ready.',
   },
   {
-    code: 'AD',
+    code: 'AM',
     title: 'Admin',
     text: 'Manages staff accounts, views reports and reminders, never approves requests.',
   },

@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   email TEXT NOT NULL COLLATE NOCASE UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student', 'clerk', 'hod', 'principal', 'admin')),
+  role TEXT NOT NULL CHECK (role IN ('student', 'mentor', 'hod', 'ad', 'dean', 'admin')),
   department_id INTEGER REFERENCES departments(id),
   roll_no TEXT UNIQUE,
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
@@ -48,9 +48,10 @@ CREATE TABLE IF NOT EXISTS certificate_requests (
   status TEXT NOT NULL DEFAULT 'SUBMITTED' CHECK (
     status IN (
       'SUBMITTED',
-      'CLERK_APPROVED',
+      'MENTOR_APPROVED',
       'HOD_APPROVED',
-      'PRINCIPAL_APPROVED',
+      'AD_APPROVED',
+      'DEAN_APPROVED',
       'COLLECTED',
       'REJECTED'
     )
@@ -86,9 +87,10 @@ CREATE TABLE IF NOT EXISTS request_history (
     from_status IS NULL
     OR from_status IN (
       'SUBMITTED',
-      'CLERK_APPROVED',
+      'MENTOR_APPROVED',
       'HOD_APPROVED',
-      'PRINCIPAL_APPROVED',
+      'AD_APPROVED',
+      'DEAN_APPROVED',
       'COLLECTED',
       'REJECTED'
     )
@@ -96,9 +98,10 @@ CREATE TABLE IF NOT EXISTS request_history (
   to_status TEXT NOT NULL CHECK (
     to_status IN (
       'SUBMITTED',
-      'CLERK_APPROVED',
+      'MENTOR_APPROVED',
       'HOD_APPROVED',
-      'PRINCIPAL_APPROVED',
+      'AD_APPROVED',
+      'DEAN_APPROVED',
       'COLLECTED',
       'REJECTED'
     )
@@ -106,7 +109,7 @@ CREATE TABLE IF NOT EXISTS request_history (
   actor_id INTEGER NOT NULL REFERENCES users(id),
   -- Snapshot of the actor's role at the time of the action.
   actor_role TEXT NOT NULL CHECK (
-    actor_role IN ('student', 'clerk', 'hod', 'principal', 'admin')
+    actor_role IN ('student', 'mentor', 'hod', 'ad', 'dean', 'admin')
   ),
   note TEXT,
   created_at TEXT NOT NULL

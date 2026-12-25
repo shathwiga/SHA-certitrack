@@ -1,5 +1,5 @@
-// Staff pages shared by clerk, HOD and principal.
-// Each role is mounted on its own URL prefix (/clerk, /hod, /principal).
+// Staff pages shared by mentor, HOD, AD (Associate Dean) and Dean.
+// Each role is mounted on its own URL prefix (/mentor, /hod, /ad, /dean).
 
 const requestService = require('../services/requestService');
 const { ROLE_LABELS } = require('../config/constants');

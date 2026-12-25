@@ -22,9 +22,10 @@
 
   var STATUS_CLASSES = {
     SUBMITTED: 'text-bg-secondary',
-    CLERK_APPROVED: 'text-bg-info',
+    MENTOR_APPROVED: 'text-bg-info',
     HOD_APPROVED: 'text-bg-primary',
-    PRINCIPAL_APPROVED: 'text-bg-success',
+    AD_APPROVED: 'text-bg-warning',
+    DEAN_APPROVED: 'text-bg-success',
     COLLECTED: 'text-bg-dark',
     REJECTED: 'text-bg-danger'
   };
@@ -97,7 +98,7 @@
     }
 
     if (readyBanner) {
-      readyBanner.classList.toggle('d-none', payload.status !== 'PRINCIPAL_APPROVED');
+      readyBanner.classList.toggle('d-none', payload.status !== 'DEAN_APPROVED');
     }
     if (readyBannerWord && payload.readyMessage) {
       readyBannerWord.textContent = payload.readyMessage;

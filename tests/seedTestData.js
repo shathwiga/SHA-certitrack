@@ -33,8 +33,9 @@ function seedTestData() {
 
   const ids = {
     admin: makeUser('Test Admin', 'admin@test.local', 'AdminPass1', 'admin', null, null),
-    clerk: makeUser('Test Clerk', 'clerk@test.local', 'ClerkPass1', 'clerk', null, null),
-    principal: makeUser('Test Principal', 'principal@test.local', 'PrincipalPass1', 'principal', null, null),
+    mentor: makeUser('Test Mentor', 'mentor@test.local', 'MentorPass1', 'mentor', null, null),
+    ad: makeUser('Test AD', 'ad@test.local', 'AdPass1', 'ad', null, null),
+    dean: makeUser('Test Dean', 'dean@test.local', 'DeanPass1', 'dean', null, null),
     hodCse: makeUser('Test HOD CSE', 'hod.cse@test.local', 'HodCsePass1', 'hod', cseId, null),
     hodEce: makeUser('Test HOD ECE', 'hod.ece@test.local', 'HodEcePass1', 'hod', eceId, null),
     student1: makeUser('Test Student One', 'student1@test.local', 'StudentPass1', 'student', cseId, 'CSE23001'),
@@ -48,8 +49,9 @@ function seedTestData() {
 
   const accounts = {
     admin: selectUser.get(ids.admin),
-    clerk: selectUser.get(ids.clerk),
-    principal: selectUser.get(ids.principal),
+    mentor: selectUser.get(ids.mentor),
+    ad: selectUser.get(ids.ad),
+    dean: selectUser.get(ids.dean),
     hodCse: selectUser.get(ids.hodCse),
     hodEce: selectUser.get(ids.hodEce),
     student1: selectUser.get(ids.student1),
@@ -63,8 +65,9 @@ function seedTestData() {
     departments: { cseId, eceId },
     logins: {
       admin: ['admin@test.local', 'AdminPass1'],
-      clerk: ['clerk@test.local', 'ClerkPass1'],
-      principal: ['principal@test.local', 'PrincipalPass1'],
+      mentor: ['mentor@test.local', 'MentorPass1'],
+      ad: ['ad@test.local', 'AdPass1'],
+      dean: ['dean@test.local', 'DeanPass1'],
       hodCse: ['hod.cse@test.local', 'HodCsePass1'],
       hodEce: ['hod.ece@test.local', 'HodEcePass1'],
       student1: ['student1@test.local', 'StudentPass1'],

@@ -1,5 +1,5 @@
-// Staff pages shared by clerk, HOD and principal.
-// Mounted three times: /clerk, /hod and /principal, each behind its own role guard.
+// Staff pages shared by mentor, HOD, AD (Associate Dean) and Dean.
+// Mounted four times: /mentor, /hod, /ad and /dean, each behind its own role guard.
 
 const express = require('express');
 const staffController = require('../controllers/staffController');
@@ -7,7 +7,7 @@ const staffController = require('../controllers/staffController');
 function createStaffRoutes() {
   const router = express.Router();
 
-  // In views, build links with staffBase (for example /clerk/requests/5).
+  // In views, build links with staffBase (for example /mentor/requests/5).
   router.use((req, res, next) => {
     res.locals.staffBase = req.baseUrl;
     res.locals.staffRole = req.user.role;

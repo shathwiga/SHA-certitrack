@@ -74,7 +74,7 @@ after(() => {
   }
 });
 
-test('SUBMITTED reminder goes to all active clerks + active admins (not HOD/principal/student), once per 24h', () => {
+test('SUBMITTED reminder goes to all active mentors + active admins (not HOD/AD/Dean/student), once per 24h', () => {
   assert.equal(request.status, STATUSES.SUBMITTED);
 
   // Not stuck yet: no notification.
@@ -94,12 +94,12 @@ test('SUBMITTED reminder goes to all active clerks + active admins (not HOD/prin
 
   const newRows = reminderRowsFor(request.id).filter((row) => row.id > before);
   assert.equal(newRows.length, 2);
-  assert.deepEqual(sortedIds(newRows.map((row) => row.user_id)), sortedIds([A.clerk.id, A.admin.id]));
+  assert.deepEqual(sortedIds(newRows.map((row) => row.user_id)), sortedIds([A.mentor.id, A.admin.id]));
   for (const row of newRows) {
     assert.equal(row.type, 'REMINDER');
     assert.match(row.title, new RegExp(request.request_no));
     assert.match(row.message, new RegExp(request.request_no));
-    assert.match(row.message, /Clerk/);
+    assert.match(row.message, /Mentor/);
     assert.match(row.message, /3\+ days/);
   }
 
@@ -127,9 +127,9 @@ test('SUBMITTED reminder goes to all active clerks + active admins (not HOD/prin
   assert.equal(reminderRowsFor(request.id).length, 4);
 });
 
-test('CLERK_APPROVED reminder goes to HOD of the request department + admins, and stage move clears cooldown', () => {
-  request = requestService.act(request.id, A.clerk, 'APPROVE');
-  assert.equal(request.status, STATUSES.CLERK_APPROVED);
+test('MENTOR_APPROVED reminder goes to HOD of the request department + admins, and stage move clears cooldown', () => {
+  request = requestService.act(request.id, A.mentor, 'APPROVE');
+  assert.equal(request.status, STATUSES.MENTOR_APPROVED);
   assert.equal(request.last_reminded_at, null, 'a stage move must reset the reminder cooldown');
 
   stageNow = new Date(stageNow.getTime() + 30 * DAY_MS);
@@ -154,7 +154,7 @@ test('CLERK_APPROVED reminder goes to HOD of the request department + admins, an
   assert.equal(again.skippedRecent, 1);
 });
 
-test('HOD_APPROVED reminder goes to all active principals + admins', () => {
+test('HOD_APPROVED reminder goes to all active ADs + admins', () => {
   request = requestService.act(request.id, A.hodCse, 'APPROVE');
   assert.equal(request.status, STATUSES.HOD_APPROVED);
 
@@ -167,13 +167,13 @@ test('HOD_APPROVED reminder goes to all active principals + admins', () => {
   assert.equal(result.notificationsCreated, 2);
   assert.deepEqual(
     newReminderRecipients(request.id, before),
-    sortedIds([A.principal.id, A.admin.id])
+    sortedIds([A.ad.id, A.admin.id])
   );
 });
 
-test('Ready (not collected for 3+ days) reminds clerks + admins for follow-up', () => {
-  request = requestService.act(request.id, A.principal, 'APPROVE');
-  assert.equal(request.status, STATUSES.PRINCIPAL_APPROVED);
+test('AD_APPROVED reminder goes to all active Deans + admins', () => {
+  request = requestService.act(request.id, A.ad, 'APPROVE');
+  assert.equal(request.status, STATUSES.AD_APPROVED);
 
   stageNow = new Date(stageNow.getTime() + 30 * DAY_MS);
   reminderService.makeRequestLookOld(request.id, { now: stageNow, days: 4 });
@@ -184,14 +184,31 @@ test('Ready (not collected for 3+ days) reminds clerks + admins for follow-up', 
   assert.equal(result.notificationsCreated, 2);
   assert.deepEqual(
     newReminderRecipients(request.id, before),
-    sortedIds([A.clerk.id, A.admin.id])
+    sortedIds([A.dean.id, A.admin.id])
+  );
+});
+
+test('Ready (not collected for 3+ days) reminds mentors + admins for follow-up', () => {
+  request = requestService.act(request.id, A.dean, 'APPROVE');
+  assert.equal(request.status, STATUSES.DEAN_APPROVED);
+
+  stageNow = new Date(stageNow.getTime() + 30 * DAY_MS);
+  reminderService.makeRequestLookOld(request.id, { now: stageNow, days: 4 });
+
+  const before = maxNotificationId();
+  const result = reminderService.runReminderCheck({ now: stageNow });
+  assert.equal(result.remindedRequests, 1);
+  assert.equal(result.notificationsCreated, 2);
+  assert.deepEqual(
+    newReminderRecipients(request.id, before),
+    sortedIds([A.mentor.id, A.admin.id])
   );
   const rows = reminderRowsFor(request.id).filter((row) => row.id > before);
   assert.match(rows[0].message, /Ready for collection/);
 });
 
 test('terminal requests (COLLECTED / REJECTED) are never reminded and cannot be backdated', () => {
-  request = requestService.act(request.id, A.clerk, 'COLLECT');
+  request = requestService.act(request.id, A.mentor, 'COLLECT');
   assert.equal(request.status, STATUSES.COLLECTED);
 
   const future = new Date(stageNow.getTime() + 10 * DAY_MS);
@@ -205,7 +222,7 @@ test('terminal requests (COLLECTED / REJECTED) are never reminded and cannot be 
   );
 
   const rejected = newReminderRequest(A.student2, 'Rejected reminder check');
-  requestService.act(rejected.id, A.clerk, 'REJECT', { reason: 'Missing document' });
+  requestService.act(rejected.id, A.mentor, 'REJECT', { reason: 'Missing document' });
 
   result = reminderService.runReminderCheck({ now: future });
   assert.equal(result.stuckCount, 0);
@@ -230,7 +247,7 @@ test('if no HOD exists for the department, admins still receive the reminder', (
   });
 
   const mechRequest = newReminderRequest(mechStudent, 'No HOD department test');
-  requestService.act(mechRequest.id, A.clerk, 'APPROVE'); // CLERK_APPROVED, waiting for MECH HOD
+  requestService.act(mechRequest.id, A.mentor, 'APPROVE'); // MENTOR_APPROVED, waiting for MECH HOD
   reminderService.makeRequestLookOld(mechRequest.id, { now, days: 4 });
 
   const before = maxNotificationId();

@@ -4,14 +4,20 @@
   const nowMs = Date.now();
   const stuckLimitMs = (typeof stuckDays !== 'undefined' ? stuckDays : 3) * 24 * 60 * 60 * 1000;
   const role = currentUser.role;
-  const heading = role === 'clerk'
-    ? 'Files waiting at the Clerk desk'
-    : (role === 'hod' ? 'Requests waiting for HOD approval' : 'Requests waiting for Principal approval');
-  const subHeading = role === 'clerk'
+  const heading = role === 'mentor'
+    ? 'Requests waiting at the Mentor desk'
+    : (role === 'hod'
+      ? 'Requests waiting for HOD approval'
+      : (role === 'ad'
+        ? 'Requests waiting for AD approval'
+        : 'Requests waiting for Dean approval'));
+  const subHeading = role === 'mentor'
     ? 'Verify new SUBMITTED requests and mark Ready requests as Collected after scanning the QR pass.'
     : (role === 'hod'
       ? 'Showing only requests from your department: ' + currentUser.department_code + ' - ' + currentUser.department_name + '.'
-      : 'Give the final approval. When you approve, the student is notified that the certificate is Ready.');
+      : (role === 'ad'
+        ? 'Review requests approved by the HOD and send them to the Dean.'
+        : 'Give the final approval. When you approve, the student is notified that the certificate is Ready.'));
 %>
 
 <section class="py-4 py-lg-5 ct-page">
@@ -114,7 +120,7 @@
                   </td>
                   <td class="text-end">
                     <a href="<%= staffBase %>/requests/<%= item.id %>" class="btn btn-sm btn-primary text-nowrap">
-                      <%= item.status === 'PRINCIPAL_APPROVED' ? 'Open &amp; Collect' : 'Review' %>
+                      <%= item.status === 'DEAN_APPROVED' ? 'Open &amp; Collect' : 'Review' %>
                     </a>
                   </td>
                 </tr>

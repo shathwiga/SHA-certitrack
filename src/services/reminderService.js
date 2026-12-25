@@ -17,12 +17,12 @@ const requestService = require('./requestService');
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 function getResponsibleStaff(request) {
-  if (request.status === STATUSES.SUBMITTED || request.status === STATUSES.PRINCIPAL_APPROVED) {
+  if (request.status === STATUSES.SUBMITTED || request.status === STATUSES.DEAN_APPROVED) {
     return db
-      .prepare("SELECT id, name FROM users WHERE role = 'clerk' AND is_active = 1 ORDER BY id")
+      .prepare("SELECT id, name FROM users WHERE role = 'mentor' AND is_active = 1 ORDER BY id")
       .all();
   }
-  if (request.status === STATUSES.CLERK_APPROVED) {
+  if (request.status === STATUSES.MENTOR_APPROVED) {
     return db
       .prepare(
         "SELECT id, name FROM users WHERE role = 'hod' AND is_active = 1 AND department_id = ? ORDER BY id"
@@ -31,7 +31,12 @@ function getResponsibleStaff(request) {
   }
   if (request.status === STATUSES.HOD_APPROVED) {
     return db
-      .prepare("SELECT id, name FROM users WHERE role = 'principal' AND is_active = 1 ORDER BY id")
+      .prepare("SELECT id, name FROM users WHERE role = 'ad' AND is_active = 1 ORDER BY id")
+      .all();
+  }
+  if (request.status === STATUSES.AD_APPROVED) {
+    return db
+      .prepare("SELECT id, name FROM users WHERE role = 'dean' AND is_active = 1 ORDER BY id")
       .all();
   }
   return [];

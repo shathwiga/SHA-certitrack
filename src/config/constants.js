@@ -2,29 +2,38 @@
 
 const ROLES = Object.freeze({
   STUDENT: 'student',
-  CLERK: 'clerk',
+  MENTOR: 'mentor',
   HOD: 'hod',
-  PRINCIPAL: 'principal',
+  AD: 'ad',
+  DEAN: 'dean',
   ADMIN: 'admin',
 });
 
-const STAFF_ROLES = Object.freeze([ROLES.CLERK, ROLES.HOD, ROLES.PRINCIPAL]);
-const MANAGEABLE_STAFF_ROLES = Object.freeze([ROLES.CLERK, ROLES.HOD, ROLES.PRINCIPAL, ROLES.ADMIN]);
+const STAFF_ROLES = Object.freeze([ROLES.MENTOR, ROLES.HOD, ROLES.AD, ROLES.DEAN]);
+const MANAGEABLE_STAFF_ROLES = Object.freeze([
+  ROLES.MENTOR,
+  ROLES.HOD,
+  ROLES.AD,
+  ROLES.DEAN,
+  ROLES.ADMIN,
+]);
 
 const ROLE_LABELS = Object.freeze({
   [ROLES.STUDENT]: 'Student',
-  [ROLES.CLERK]: 'Clerk',
+  [ROLES.MENTOR]: 'Mentor',
   [ROLES.HOD]: 'HOD',
-  [ROLES.PRINCIPAL]: 'Principal',
+  [ROLES.AD]: 'Associate Dean (AD)',
+  [ROLES.DEAN]: 'Dean',
   [ROLES.ADMIN]: 'Admin',
 });
 
 // Where each role lands after login.
 const ROLE_HOME = Object.freeze({
   [ROLES.STUDENT]: '/student/dashboard',
-  [ROLES.CLERK]: '/clerk/dashboard',
+  [ROLES.MENTOR]: '/mentor/dashboard',
   [ROLES.HOD]: '/hod/dashboard',
-  [ROLES.PRINCIPAL]: '/principal/dashboard',
+  [ROLES.AD]: '/ad/dashboard',
+  [ROLES.DEAN]: '/dean/dashboard',
   [ROLES.ADMIN]: '/admin/dashboard',
 });
 
@@ -42,50 +51,59 @@ const CERTIFICATE_TYPE_LABELS = Object.freeze({
 
 const STATUSES = Object.freeze({
   SUBMITTED: 'SUBMITTED',
-  CLERK_APPROVED: 'CLERK_APPROVED',
+  MENTOR_APPROVED: 'MENTOR_APPROVED',
   HOD_APPROVED: 'HOD_APPROVED',
-  PRINCIPAL_APPROVED: 'PRINCIPAL_APPROVED',
+  AD_APPROVED: 'AD_APPROVED',
+  DEAN_APPROVED: 'DEAN_APPROVED',
   COLLECTED: 'COLLECTED',
   REJECTED: 'REJECTED',
 });
 
-// PRINCIPAL_APPROVED is shown as "Ready" to users.
+// DEAN_APPROVED is shown as "Ready" to users.
 const STATUS_LABELS = Object.freeze({
   [STATUSES.SUBMITTED]: 'Submitted',
-  [STATUSES.CLERK_APPROVED]: 'Clerk Approved',
+  [STATUSES.MENTOR_APPROVED]: 'Mentor Approved',
   [STATUSES.HOD_APPROVED]: 'HOD Approved',
-  [STATUSES.PRINCIPAL_APPROVED]: 'Ready',
+  [STATUSES.AD_APPROVED]: 'AD Approved',
+  [STATUSES.DEAN_APPROVED]: 'Ready',
   [STATUSES.COLLECTED]: 'Collected',
   [STATUSES.REJECTED]: 'Rejected',
 });
 
 // Who can approve/reject at each waiting stage, and where approval sends it.
+// Exact order: Mentor -> HOD -> AD (Associate Dean) -> Dean.
 const STAGE_RULES = Object.freeze({
   [STATUSES.SUBMITTED]: {
-    role: ROLES.CLERK,
-    nextStatus: STATUSES.CLERK_APPROVED,
+    role: ROLES.MENTOR,
+    nextStatus: STATUSES.MENTOR_APPROVED,
     approveLabel: 'Approve & send to HOD',
   },
-  [STATUSES.CLERK_APPROVED]: {
+  [STATUSES.MENTOR_APPROVED]: {
     role: ROLES.HOD,
     nextStatus: STATUSES.HOD_APPROVED,
-    approveLabel: 'Approve & send to Principal',
+    approveLabel: 'Approve & send to AD',
   },
   [STATUSES.HOD_APPROVED]: {
-    role: ROLES.PRINCIPAL,
-    nextStatus: STATUSES.PRINCIPAL_APPROVED,
+    role: ROLES.AD,
+    nextStatus: STATUSES.AD_APPROVED,
+    approveLabel: 'Approve & send to Dean',
+  },
+  [STATUSES.AD_APPROVED]: {
+    role: ROLES.DEAN,
+    nextStatus: STATUSES.DEAN_APPROVED,
     approveLabel: 'Approve & mark Ready',
   },
 });
 
-// After principal approval, only the clerk can mark the request as collected.
-const COLLECT_ROLE = ROLES.CLERK;
+// After the Dean approves, only the Mentor can mark the request as collected.
+const COLLECT_ROLE = ROLES.MENTOR;
 
 const ACTIVE_STATUSES = Object.freeze([
   STATUSES.SUBMITTED,
-  STATUSES.CLERK_APPROVED,
+  STATUSES.MENTOR_APPROVED,
   STATUSES.HOD_APPROVED,
-  STATUSES.PRINCIPAL_APPROVED,
+  STATUSES.AD_APPROVED,
+  STATUSES.DEAN_APPROVED,
 ]);
 
 const REMINDER_STATUSES = ACTIVE_STATUSES;

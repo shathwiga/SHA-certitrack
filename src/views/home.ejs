@@ -10,7 +10,7 @@
           Every certificate, <span class="ct-text-gradient">tracked clearly</span> from request to collection.
         </h1>
         <p class="lead text-secondary mb-4">
-          SHA CertiTrack helps students, clerks, HODs and the principal move certificate requests through one transparent digital flow &mdash; with a unique QR pass for every request.
+          SHA CertiTrack helps students, mentors, HODs, the Associate Dean and the Dean move certificate requests through one transparent digital flow &mdash; with a unique QR pass for every request.
         </p>
 
         <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
@@ -46,23 +46,28 @@
               </li>
               <li class="ct-step is-done">
                 <span class="ct-step-dot" aria-hidden="true">&#10003;</span>
-                <span class="ct-step-title">Clerk Approved</span>
-                <span class="ct-step-meta">Clerk &middot; details verified</span>
+                <span class="ct-step-title">Mentor Approved</span>
+                <span class="ct-step-meta">Mentor &middot; details verified</span>
               </li>
               <li class="ct-step is-done">
                 <span class="ct-step-dot" aria-hidden="true">&#10003;</span>
                 <span class="ct-step-title">HOD Approved</span>
                 <span class="ct-step-meta">HOD &middot; CSE department</span>
               </li>
+              <li class="ct-step is-done">
+                <span class="ct-step-dot" aria-hidden="true">&#10003;</span>
+                <span class="ct-step-title">AD Approved</span>
+                <span class="ct-step-meta">Associate Dean &middot; forwarded</span>
+              </li>
               <li class="ct-step is-current">
-                <span class="ct-step-dot" aria-hidden="true">4</span>
+                <span class="ct-step-dot" aria-hidden="true">5</span>
                 <span class="ct-step-title">Ready</span>
-                <span class="ct-step-meta">Principal &middot; final approval done</span>
+                <span class="ct-step-meta">Dean &middot; final approval done</span>
               </li>
               <li class="ct-step is-pending">
-                <span class="ct-step-dot" aria-hidden="true">5</span>
+                <span class="ct-step-dot" aria-hidden="true">6</span>
                 <span class="ct-step-title">Collected</span>
-                <span class="ct-step-meta">Clerk &middot; QR scan at the counter</span>
+                <span class="ct-step-meta">Mentor &middot; QR scan at the counter</span>
               </li>
             </ol>
 
@@ -86,10 +91,10 @@
     <div class="row g-3">
       <div class="col-md-4">
         <div class="ct-fact h-100">
-          <span class="ct-fact-num" aria-hidden="true">5</span>
+          <span class="ct-fact-num" aria-hidden="true">6</span>
           <div>
             <div class="ct-fact-title">Roles, one clear flow</div>
-            <div class="ct-fact-text">Student, Clerk, HOD, Principal and Admin.</div>
+            <div class="ct-fact-text">Student, Mentor, HOD, Associate Dean (AD), Dean and Admin.</div>
           </div>
         </div>
       </div>
@@ -120,11 +125,11 @@
   <div class="container">
     <div class="text-center mx-auto mb-5 ct-section-head">
       <span class="ct-kicker">Simple workflow</span>
-      <h2 class="fw-bold ct-section-title mb-2">One request, five clear stages</h2>
+      <h2 class="fw-bold ct-section-title mb-2">One request, six clear stages</h2>
       <p class="text-secondary mb-0">Only the role responsible for the current stage can move the request forward.</p>
     </div>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-4">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
       <% steps.forEach((step, index) => { %>
         <div class="col">
           <div class="card ct-step-card h-100">
@@ -145,7 +150,7 @@
       <span class="ct-note-mark" aria-hidden="true">!</span>
       <div>
         <strong>Reject with a reason.</strong>
-        Clerk, HOD or Principal can reject a request at their own stage, but a clear reason is always required. If a request stays still for 3 days, the responsible staff and admin get a reminder.
+        Mentor, HOD, AD or Dean can reject a request at their own stage, but a clear reason is always required. If a request stays still for 3 days, the responsible staff and admin get a reminder.
       </div>
     </div>
   </div>
@@ -182,11 +187,11 @@
   <div class="container">
     <div class="text-center mx-auto mb-5 ct-section-head">
       <span class="ct-kicker">Who does what</span>
-      <h2 class="fw-bold ct-section-title mb-2">Five roles, each with a clear job</h2>
+      <h2 class="fw-bold ct-section-title mb-2">Six roles, each with a clear job</h2>
       <p class="text-secondary mb-0">Permissions are checked on the server, not just hidden in the browser.</p>
     </div>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
       <% roles.forEach((role) => { %>
         <div class="col">
           <div class="ct-role-card h-100 p-4">
@@ -209,7 +214,7 @@
           <span class="badge rounded-pill ct-cta-badge mb-3">One QR pass</span>
           <h2 class="fw-bold text-white mb-3 ct-section-title">One scan tells the whole story.</h2>
           <p class="mb-0 ct-cta-text">
-            Every certificate request gets a unique QR token. The student shows the QR pass at the counter, the clerk scans it to confirm collection, and anyone can verify the current status from a phone browser.
+            Every certificate request gets a unique QR token. The student shows the QR pass at the counter, the mentor scans it to confirm collection, and anyone can verify the current status from a phone browser.
           </p>
         </div>
         <div class="col-lg-6">
@@ -225,7 +230,7 @@
               <span class="ct-verify-num" aria-hidden="true">2</span>
               <div>
                 <div class="fw-semibold">See the live status</div>
-                <div class="small ct-cta-text-muted">Submitted, Clerk Approved, HOD Approved, Ready or Collected.</div>
+                <div class="small ct-cta-text-muted">Submitted, Mentor Approved, HOD Approved, AD Approved, Ready or Collected.</div>
               </div>
             </div>
             <div class="ct-verify-step">

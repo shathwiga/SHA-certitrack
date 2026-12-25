@@ -133,9 +133,10 @@ app.use(publicRoutes);
 
 app.use('/notifications', notificationRoutes);
 app.use('/student', requireRole(ROLES.STUDENT), studentRoutes);
-app.use('/clerk', requireRole(ROLES.CLERK), staffRoutes());
+app.use('/mentor', requireRole(ROLES.MENTOR), staffRoutes());
 app.use('/hod', requireRole(ROLES.HOD), staffRoutes());
-app.use('/principal', requireRole(ROLES.PRINCIPAL), staffRoutes());
+app.use('/ad', requireRole(ROLES.AD), staffRoutes());
+app.use('/dean', requireRole(ROLES.DEAN), staffRoutes());
 app.use('/admin', requireRole(ROLES.ADMIN), adminRoutes);
 
 // Unknown URL -> 404 through the common error handler.
