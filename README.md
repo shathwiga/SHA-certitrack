@@ -40,7 +40,7 @@ SUBMITTED → MENTOR_APPROVED → HOD_APPROVED → AD_APPROVED → DEAN_APPROVED
 - Stage update + history insert + student notification happen in **one SQLite transaction**.
 - **Admin can never approve, reject or collect** — the service throws `403`, and the admin pages show read-only views only.
 - Scanning a QR as staff **does not change the status**; it records "File received at X desk" in the history and opens the review page.
-- **Certificate types (18)**: Bonafide, Transfer Certificate (TC), Course Completion, 10th (SSLC), 11th, 12th (HSC), Diploma, Conduct, Character, Migration, Provisional, Consolidated Marksheet, Study, Attendance, Medium of Instruction, No Objection Certificate (NOC), Internship and Duplicate Certificate.
+- **Certificate types (14)**: Bonafide, Transfer Certificate (TC), Course Completion, 10th (SSLC), 11th, 12th (HSC), Diploma, Consolidated Marksheet, Study, Attendance, Medium of Instruction, No Objection Certificate (NOC), Internship and Duplicate Certificate.
 - **QR token**: `crypto.randomBytes(32).toString('base64url')` (43 random URL-safe characters), completely separate from the request ID/number. The QR encodes `${PUBLIC_URL}/scan/<token>`.
 - **Request number**: `CERT-YYYY-0001` (IST year).
 

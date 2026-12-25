@@ -132,6 +132,14 @@ test('all configured certificate types (including 10th, 11th, 12th and Diploma) 
   assert.ok(types.includes('ELEVENTH_CERTIFICATE'));
   assert.ok(types.includes('TWELFTH_CERTIFICATE'));
   assert.ok(types.includes('DIPLOMA_CERTIFICATE'));
+  for (const removed of [
+    'CONDUCT_CERTIFICATE',
+    'CHARACTER_CERTIFICATE',
+    'MIGRATION_CERTIFICATE',
+    'PROVISIONAL_CERTIFICATE',
+  ]) {
+    assert.ok(!types.includes(removed), `${removed} should not be selectable`);
+  }
   for (const type of types) {
     const request = requestService.createRequest(A.student1, {
       certificateType: type,

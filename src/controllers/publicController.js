@@ -65,7 +65,7 @@ const certificates = [
   {
     code: 'OT',
     title: 'More Certificates',
-    text: 'Conduct, Character, Migration, Provisional, Consolidated Marksheet, Study, Attendance, Medium of Instruction, NOC, Internship and Duplicate certificates.',
+    text: 'Consolidated Marksheet, Study, Attendance, Medium of Instruction, NOC, Internship and Duplicate certificates.',
   },
 ];
 
