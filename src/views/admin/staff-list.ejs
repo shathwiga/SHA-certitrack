@@ -50,7 +50,7 @@
                 <td class="text-break"><%= member.email %></td>
                 <td><span class="badge rounded-pill <%= roleBadge[member.role] || 'text-bg-secondary' %>"><%= roleLabels[member.role] || member.role %></span></td>
                 <td class="d-none d-md-table-cell">
-                  <% if (member.role === 'hod') { %>
+                  <% if (member.department_code) { %>
                     <%= member.department_code %> - <%= member.department_name %>
                   <% } else { %>
                     <span class="text-secondary small">Not department specific</span>

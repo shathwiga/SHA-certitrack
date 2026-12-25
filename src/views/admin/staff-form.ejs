@@ -45,14 +45,14 @@
                 </div>
 
                 <div class="col-md-6" data-dept-field>
-                  <label for="department_id" class="form-label fw-semibold">Department (for HOD)</label>
+                  <label for="department_id" class="form-label fw-semibold">Department (for Mentor and HOD)</label>
                   <select class="form-select" id="department_id" name="department_id">
                     <option value="">Select department</option>
                     <% departments.forEach(function (dept) { %>
                       <option value="<%= dept.id %>" <%= String(values.departmentId || '') === String(dept.id) ? 'selected' : '' %>><%= dept.code %> - <%= dept.name %></option>
                     <% }); %>
                   </select>
-                  <div class="form-text">Required only when the role is HOD. Ignored for other roles.</div>
+                  <div class="form-text">Required when the role is Mentor or HOD. Ignored for other roles.</div>
                 </div>
 
                 <div class="col-12">

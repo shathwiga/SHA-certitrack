@@ -173,10 +173,16 @@ function validateStaffRole(rawRole) {
 }
 
 function resolveStaffDepartment(role, rawDepartmentId) {
-  if (role !== ROLES.HOD) return null;
+  // Mentor and HOD accounts belong to a department.
+  if (role !== ROLES.HOD && role !== ROLES.MENTOR) return null;
   const departmentId = parseDepartmentId(rawDepartmentId);
   if (!departmentId || !getDepartmentById(departmentId)) {
-    throw new HttpError(400, 'HOD accounts must be assigned to a valid department.');
+    throw new HttpError(
+      400,
+      role === ROLES.MENTOR
+        ? 'Mentor accounts must be assigned to a valid department.'
+        : 'HOD accounts must be assigned to a valid department.'
+    );
   }
   return departmentId;
 }
@@ -249,7 +255,6 @@ function updateStaff(targetId, input = {}, actingAdminId) {
   const name = validateName(input.name);
   const email = validateEmail(input.email);
   const role = validateStaffRole(input.role);
-  const departmentId = resolveStaffDepartment(role, input.departmentId);
 
   // An admin must not lock themselves out by changing their own role.
   if (target.id === actingAdminId && role !== ROLES.ADMIN) {
@@ -262,6 +267,8 @@ function updateStaff(targetId, input = {}, actingAdminId) {
       throw new HttpError(400, 'At least one active admin account is required.');
     }
   }
+
+  const departmentId = resolveStaffDepartment(role, input.departmentId);
 
   const existingEmail = db
     .prepare('SELECT id FROM users WHERE email = ? AND id <> ?')

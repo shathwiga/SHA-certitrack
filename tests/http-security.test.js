@@ -1114,6 +1114,36 @@ test('admin can create, edit, disable and re-enable staff accounts with lockout 
   assert.equal(res.status, 400);
   assert.match(res.text, /HOD accounts must be assigned/);
 
+  // Mentor accounts also need a valid department
+  res = await admin.client.post('/admin/staff', {
+    _csrf: admin.csrf,
+    name: 'No Department Mentor',
+    email: 'nodept.mentor@test.local',
+    role: 'mentor',
+    department_id: '',
+    password: 'MentorPass123',
+  });
+  assert.equal(res.status, 400);
+  assert.match(res.text, /Mentor accounts must be assigned/);
+
+  // Assign a department to the existing Mentor through the Edit form
+  res = await admin.client.post(`/admin/staff/${seeded.accounts.mentor.id}`, {
+    _csrf: admin.csrf,
+    name: 'Test Mentor',
+    email: 'mentor@test.local',
+    role: 'mentor',
+    department_id: String(eceId),
+    password: '',
+  });
+  assert.equal(res.status, 302);
+  assert.equal(
+    db.prepare('SELECT department_id FROM users WHERE id = ?').get(seeded.accounts.mentor.id)
+      .department_id,
+    eceId
+  );
+  const mentorList = await admin.client.get('/admin/staff');
+  assert.match(mentorList.text, /ECE - Electronics and Communication Engineering/);
+
   // Student accounts are not staff-manageable
   res = await admin.client.get(`/admin/staff/${seeded.accounts.student1.id}/edit`);
   assert.equal(res.status, 404);

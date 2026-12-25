@@ -193,7 +193,7 @@ Tip: use a phone/another browser profile or incognito window for the public page
 ### F. Admin flow
 
 1. Login as `admin` → dashboard shows **Total / Pending / Ready / Rejected** counts, the **Chart.js bar chart** of average hours spent at Mentor, HOD, AD and Dean desks, the **Stuck Files** card, search + status/type/department filters, and **Export CSV (same filters)**.
-2. **Manage Staff / + Add Staff**: create mentor/HOD/AD/dean/admin, assign department to HOD, edit, reset password, disable/re-enable. Disabled accounts are logged out on their next request and cannot login. Self-disable and changing your own admin role are blocked, and the last active admin is protected.
+2. **Manage Staff / + Add Staff**: create mentor/HOD/AD/dean/admin, assign a department to Mentor and HOD, edit, reset password, disable/re-enable. Disabled accounts are logged out on their next request and cannot login. Self-disable and changing your own admin role are blocked, and the last active admin is protected.
 3. Admin request view is **read-only** (no Approve/Reject/Collect buttons or routes).
 
 ### G. Public verification and scanning

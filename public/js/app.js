@@ -13,7 +13,7 @@
     }
   });
 
-  // Staff form: the department dropdown is only needed for the HOD role.
+  // Staff form: the department dropdown is needed for the Mentor and HOD roles.
   var staffForm = document.getElementById('staffForm');
   if (staffForm) {
     var roleSelect = staffForm.querySelector('[data-role-select]');
@@ -22,10 +22,10 @@
 
     var syncDepartmentField = function () {
       if (!roleSelect || !deptField || !deptSelect) return;
-      var isHod = roleSelect.value === 'hod';
-      deptField.classList.toggle('d-none', !isHod);
-      deptSelect.disabled = !isHod;
-      deptSelect.required = isHod;
+      var needsDepartment = roleSelect.value === 'hod' || roleSelect.value === 'mentor';
+      deptField.classList.toggle('d-none', !needsDepartment);
+      deptSelect.disabled = !needsDepartment;
+      deptSelect.required = needsDepartment;
     };
 
     if (roleSelect) {

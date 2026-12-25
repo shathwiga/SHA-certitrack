@@ -94,7 +94,7 @@ SUBMITTED -> MENTOR_APPROVED -> HOD_APPROVED -> AD_APPROVED -> DEAN_APPROVED (sh
 - Rejected requests are final; student creates a new request.
 - Reminders are **in-app only** (no email), at most once per 24 hours per request (`last_reminded_at`), sent to responsible staff + all active admins. Cron runs hourly by default (`0 * * * *`, `REMINDER_CRON`) and once at startup; threshold is `STUCK_DAYS` days (default 3) since `last_action_at`. Stage moves reset `last_reminded_at`.
 - Responsible staff for reminders: `SUBMITTED` -> all active mentors; `MENTOR_APPROVED` -> active HODs of the request's department; `HOD_APPROVED` -> all active ADs; `AD_APPROVED` -> all active Deans; `DEAN_APPROVED` (Ready) -> all active mentors. If no HOD exists for a department, admins still receive the reminder.
-- Students self-register (name, email, roll number, department, password). Admin creates all staff accounts (mentor, HOD, AD, Dean, admin). A default admin is created by the seed script.
+- Students self-register (name, email, roll number, department, password). Admin creates all staff accounts (mentor, HOD, AD, Dean, admin). Mentor and HOD staff accounts are assigned to a department. A default admin is created by the seed script.
 - Request form has: certificate type + one `purpose` text box.
 - Public verify page shows: student name, roll number, department, certificate type, current status, stage dates/timeline, and request number.
 - Camera scanning needs `localhost` or HTTPS; staff scan page also allows pasting the token manually as a fallback.

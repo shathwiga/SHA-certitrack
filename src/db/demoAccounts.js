@@ -26,7 +26,7 @@ const DEMO_ACCOUNTS = [
     email: 'mentor@certitrack.test',
     password: 'Mentor@12345',
     role: 'mentor',
-    departmentCode: null,
+    departmentCode: 'CSE',
     rollNo: null,
   },
   {
