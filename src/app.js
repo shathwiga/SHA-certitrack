@@ -18,6 +18,7 @@ const {
 const HttpError = require('./utils/httpError');
 const { loadCurrentUser, requireRole } = require('./middleware/auth');
 const { csrfProtection } = require('./middleware/csrf');
+const { sessionStoreContext, cookieSessionStore } = require('./middleware/sessionStore');
 const { viewLocals } = require('./middleware/viewLocals');
 
 const authRoutes = require('./routes/authRoutes');
@@ -86,10 +87,12 @@ app.use(
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(express.json({ limit: '20kb' }));
 
+app.use(sessionStoreContext);
 app.use(
   session({
     name: config.SESSION_COOKIE_NAME,
     secret: config.SESSION_SECRET,
+    store: cookieSessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {

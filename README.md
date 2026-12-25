@@ -16,7 +16,7 @@ Mini project built with **Node.js + Express + EJS + SQLite + Bootstrap 5**. No R
 - **Admin**: never approves or rejects. Manages staff accounts (create / edit / enable-disable / reset password), dashboard counts, Chart.js bar chart of **average waiting time at each desk** (Mentor / HOD / AD / Dean), **stuck-files list** showing who holds each file, search + filters, **CSV export**, **Run reminder check now**, and a **demo backdate** option (makes a request look 4 days old).
 - **Public**: `/scan` camera scanner page (with manual token box) and `/scan/:token` verification page showing student name, roll number, department, certificate type, live status and stage timeline. Invalid tokens show a friendly "Invalid or unknown QR code" page.
 - **Stuck-file reminders**: run **once at server start** and then **every hour** (`node-cron`). Files in `SUBMITTED`, `MENTOR_APPROVED`, `HOD_APPROVED`, `AD_APPROVED` or `DEAN_APPROVED` (Ready) that have not moved for `STUCK_DAYS` days (default 3) trigger in-app `REMINDER` notifications to the responsible staff and all active admins — **at most once per 24 hours per request**.
-- **Security**: bcrypt password hashing, server-side session + login session regeneration, CSRF protection on **every** form (hidden `_csrf` field or `X-CSRF-Token` header for fetch), strict role checks in the service layer (never only hidden buttons), SQL parameters everywhere, CSP without inline scripts, account lockout after disable, and uniform 404 for other students' requests.
+- **Security**: bcrypt password hashing, signed-cookie session via `express-session` + login session regeneration, CSRF protection on **every** form (hidden `_csrf` field or `X-CSRF-Token` header for fetch), strict role checks in the service layer (never only hidden buttons), SQL parameters everywhere, CSP without inline scripts, account lockout after disable, and uniform 404 for other students' requests.
 
 ---
 
@@ -140,7 +140,7 @@ npm.cmd start
 npm.cmd test
 ```
 
-The automated suite uses **temporary SQLite databases** (never your real `data/certitrack.db`) and runs **50 tests**:
+The automated suite uses **temporary SQLite databases** (never your real `data/certitrack.db`) and runs **51 tests**:
 
 - `tests/stage-rules.test.js` — request creation/token, student isolation, stage rules, skipped stages, double approval, HOD department isolation, mandatory rejection reasons, terminal states, Mentor collection rules, admin cannot approve, queues, scan receipts, public token lookup, admin counts/averages, stuck list, CSV escaping, IST formatting.
 - `tests/reminders.test.js` — reminder recipients per stage (Mentor / HOD / AD / Dean / Mentor for Ready), stage moves reset cooldown, 24-hour dedupe, terminal states never reminded, admins still reminded when a department has no HOD.
@@ -317,7 +317,7 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 
 ### Start-demo checklist
 
-- [ ] `npm.cmd test` passes (50/50).
+- [ ] `npm.cmd test` passes (51/51).
 - [ ] Database seeded and clean (`npm.cmd run seed` if needed).
 - [ ] `.env` has `PUBLIC_URL` = current tunnel URL, random `SESSION_SECRET`, `COOKIE_SECURE=auto`.
 - [ ] Demo passwords rotated (`npm.cmd run rotate-demo-passwords`) before exposing.
@@ -379,7 +379,7 @@ SHA CertiTrack/
 - **PowerShell `npm.ps1` blocked**: use `npm.cmd start`, `npm.cmd test`, etc., or use cmd.exe.
 - **Port already in use**: change `PORT` in `.env` and restart; update the tunnel command to the same port.
 - **Camera not opening**: camera requires `http://localhost` or HTTPS. Over the tunnel, allow camera permission in the browser prompt. Use manual entry as fallback.
-- **Session resets on restart**: the mini project uses the default `express-session` MemoryStore (and a fresh secret if `.env` changes), so users have to login again after a restart. Passwords and data remain in SQLite.
+- **Session storage**: `express-session` uses a custom signed-cookie store (`src/middleware/sessionStore.js`) with only user id + flash message, so logins survive local restarts and Vercel cold starts. CSRF tokens live in a separate signed cookie. On Vercel the SQLite data is still temporary (`/tmp`), so new accounts/staff data can reset when the function cold-starts. Passwords and data remain in SQLite locally.
 - **Reminder check at startup**: `[reminder:startup] stuck=.. reminded=..` is printed when the server starts. `runReminderCheck` uses `last_action_at <= now - STUCK_DAYS days` and skips files reminded within the last 24 hours (`last_reminded_at > now - 24h`). Stage moves clear `last_reminded_at`, so a file that moves to a new desk can be reminded again after it becomes stuck at that new desk.
 - **`node:sqlite` warning**: `ExperimentalWarning` is hidden by `--disable-warning=ExperimentalWarning` in the npm scripts.
 - **Tests never touch real data**: each test file sets `DB_PATH` to its own temporary folder before loading the DB connection.

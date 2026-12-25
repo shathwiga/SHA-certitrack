@@ -361,6 +361,24 @@ test('each role is blocked from every other role pages', async () => {
 // 4. Student self-registration
 // ---------------------------------------------------------------------------
 
+test('login session is stored in a signed cookie and cannot be tampered with', async () => {
+  const s = await loginAs('student1@test.local', 'StudentPass1', '/student/dashboard');
+  assert.ok(s.client.cookies.has('certitrack.session'), 'signed session data cookie expected');
+
+  const value = s.client.cookies.get('certitrack.session');
+  const dot = value.lastIndexOf('.');
+  assert.ok(dot > 0, 'session cookie must have a signature');
+  const replacement = value[dot + 1] === 'A' ? 'B' : 'A';
+  s.client.cookies.set(
+    'certitrack.session',
+    value.slice(0, dot + 1) + replacement + value.slice(dot + 2)
+  );
+
+  const res = await s.client.get('/student/dashboard');
+  assert.equal(res.status, 302);
+  assert.equal(res.location, '/login');
+});
+
 test('student registration validates input, hashes password and new student can login', async () => {
   const client = createClient();
   const page = await client.get('/register');
