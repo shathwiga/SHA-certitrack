@@ -26,6 +26,7 @@ if (cookieSecureRaw === 'true') COOKIE_SECURE = true;
 if (cookieSecureRaw === 'false') COOKIE_SECURE = false;
 
 const SESSION_COOKIE_NAME = 'certitrack.sid';
+const CSRF_COOKIE_NAME = 'certitrack.csrf';
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 const STUCK_DAYS = Number(process.env.STUCK_DAYS) > 0 ? Number(process.env.STUCK_DAYS) : 3;
@@ -42,6 +43,7 @@ module.exports = {
   IS_DEFAULT_SESSION_SECRET,
   COOKIE_SECURE,
   SESSION_COOKIE_NAME,
+  CSRF_COOKIE_NAME,
   SESSION_MAX_AGE_MS,
   STUCK_DAYS,
   REMINDER_CRON,

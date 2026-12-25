@@ -375,6 +375,10 @@ test('student registration validates input, hashes password and new student can 
     confirm_password: 'NewStudent1',
   };
 
+  // Simulate losing the in-memory session (like a Vercel cold start) after the
+  // form was opened. The signed CSRF cookie should still accept the form.
+  client.cookies.delete('certitrack.sid');
+
   let res = await client.post('/register', Object.assign({}, valid, { name: '' }));
   assert.equal(res.status, 400);
   assert.match(res.text, /Name must be between/);

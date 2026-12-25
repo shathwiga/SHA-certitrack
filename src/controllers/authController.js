@@ -4,7 +4,6 @@ const userService = require('../services/userService');
 const { ROLE_HOME } = require('../config/constants');
 const { setFlash } = require('../utils/flash');
 const HttpError = require('../utils/httpError');
-const { generateCsrfToken } = require('../middleware/csrf');
 const {
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_MS,
@@ -63,7 +62,6 @@ function login(req, res, next) {
     if (regenerateErr) return next(regenerateErr);
 
     req.session.userId = result.user.id;
-    req.session.csrfToken = generateCsrfToken();
     applySessionCookie(req);
     setFlash(req, 'success', `Welcome, ${result.user.name}!`);
 
