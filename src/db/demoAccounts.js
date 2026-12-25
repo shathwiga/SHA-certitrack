@@ -4,6 +4,12 @@
 const DEMO_DEPARTMENTS = [
   { code: 'CSE', name: 'Computer Science and Engineering' },
   { code: 'ECE', name: 'Electronics and Communication Engineering' },
+  { code: 'AIDS', name: 'Artificial Intelligence and Data Science' },
+  { code: 'CYBER', name: 'Cyber Security' },
+  { code: 'EEE', name: 'Electrical and Electronics Engineering' },
+  { code: 'MECH', name: 'Mechanical Engineering' },
+  { code: 'CYBER_CSE', name: 'Cyber Security with CSE' },
+  { code: 'ROBOT', name: 'Robot Engineering' },
 ];
 
 const DEMO_ACCOUNTS = [
@@ -53,6 +59,54 @@ const DEMO_ACCOUNTS = [
     password: 'HodEce@12345',
     role: 'hod',
     departmentCode: 'ECE',
+    rollNo: null,
+  },
+  {
+    name: 'Dr. Priya Dharshini',
+    email: 'hod.aids@certitrack.test',
+    password: 'HodAids@12345',
+    role: 'hod',
+    departmentCode: 'AIDS',
+    rollNo: null,
+  },
+  {
+    name: 'Dr. Vignesh Kumar',
+    email: 'hod.cyber@certitrack.test',
+    password: 'HodCyber@12345',
+    role: 'hod',
+    departmentCode: 'CYBER',
+    rollNo: null,
+  },
+  {
+    name: 'Dr. Bhuvana Ramesh',
+    email: 'hod.eee@certitrack.test',
+    password: 'HodEee@12345',
+    role: 'hod',
+    departmentCode: 'EEE',
+    rollNo: null,
+  },
+  {
+    name: 'Dr. Karthikeyan Murugan',
+    email: 'hod.mech@certitrack.test',
+    password: 'HodMech@12345',
+    role: 'hod',
+    departmentCode: 'MECH',
+    rollNo: null,
+  },
+  {
+    name: 'Dr. Deepa Lakshmi',
+    email: 'hod.cybercse@certitrack.test',
+    password: 'HodCyberCse@12345',
+    role: 'hod',
+    departmentCode: 'CYBER_CSE',
+    rollNo: null,
+  },
+  {
+    name: 'Dr. Sathish Kumar',
+    email: 'hod.robot@certitrack.test',
+    password: 'HodRobot@12345',
+    role: 'hod',
+    departmentCode: 'ROBOT',
     rollNo: null,
   },
   {

@@ -95,12 +95,18 @@ These are **local demo passwords only**. They are stored as bcrypt hashes in `da
 | dean | `dean@certitrack.test` | `Dean@12345` |
 | hod (CSE) | `hod.cse@certitrack.test` | `HodCse@12345` |
 | hod (ECE) | `hod.ece@certitrack.test` | `HodEce@12345` |
+| hod (AIDS) | `hod.aids@certitrack.test` | `HodAids@12345` |
+| hod (CYBER) | `hod.cyber@certitrack.test` | `HodCyber@12345` |
+| hod (EEE) | `hod.eee@certitrack.test` | `HodEee@12345` |
+| hod (MECH) | `hod.mech@certitrack.test` | `HodMech@12345` |
+| hod (CYBER_CSE) | `hod.cybercse@certitrack.test` | `HodCyberCse@12345` |
+| hod (ROBOT) | `hod.robot@certitrack.test` | `HodRobot@12345` |
 | student (CSE) | `student1@certitrack.test` | `Student@12345` |
 | student (CSE) | `student2@certitrack.test` | `Student@12345` |
 | student (ECE) | `student3@certitrack.test` | `Student@12345` |
 
 Demo students: **Arun Kumar** (`CSE23001`), **Divya Nandhini** (`CSE23002`), **Karthik Raja** (`ECE23001`).
-Departments: **CSE** and **ECE**.
+Departments: **CSE**, **ECE**, **AIDS** (Artificial Intelligence and Data Science), **CYBER** (Cyber Security), **EEE** (Electrical and Electronics Engineering), **MECH** (Mechanical Engineering), **CYBER_CSE** (Cyber Security with CSE), **ROBOT** (Robot Engineering).
 
 ### Rotate demo passwords before exposing the app
 
