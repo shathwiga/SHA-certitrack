@@ -137,6 +137,11 @@ test('all configured certificate types (including 10th, 11th, 12th and Diploma) 
     'CHARACTER_CERTIFICATE',
     'MIGRATION_CERTIFICATE',
     'PROVISIONAL_CERTIFICATE',
+    'CONSOLIDATED_MARKSHEET',
+    'STUDY_CERTIFICATE',
+    'MEDIUM_OF_INSTRUCTION',
+    'NO_OBJECTION_CERTIFICATE',
+    'DUPLICATE_CERTIFICATE',
   ]) {
     assert.ok(!types.includes(removed), `${removed} should not be selectable`);
   }

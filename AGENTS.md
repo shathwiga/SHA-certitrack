@@ -49,7 +49,7 @@ Also:
 | `dean` | Approves/rejects `AD_APPROVED` requests |
 | `admin` | Manages users and departments, views all requests and reports, receives reminder alerts. **Does not approve requests.** |
 
-## Certificate Types (14)
+## Certificate Types (9)
 
 - `BONAFIDE` - Bonafide Certificate
 - `TRANSFER_CERTIFICATE` - Transfer Certificate (TC)
@@ -58,13 +58,8 @@ Also:
 - `ELEVENTH_CERTIFICATE` - 11th Standard Certificate
 - `TWELFTH_CERTIFICATE` - 12th Standard Certificate (HSC)
 - `DIPLOMA_CERTIFICATE` - Diploma Certificate
-- `CONSOLIDATED_MARKSHEET` - Consolidated Marksheet
-- `STUDY_CERTIFICATE` - Study Certificate
 - `ATTENDANCE_CERTIFICATE` - Attendance Certificate
-- `MEDIUM_OF_INSTRUCTION` - Medium of Instruction Certificate
-- `NO_OBJECTION_CERTIFICATE` - No Objection Certificate (NOC)
 - `INTERNSHIP_CERTIFICATE` - Internship Certificate
-- `DUPLICATE_CERTIFICATE` - Duplicate Certificate
 
 ## Workflow / State Machine
 
@@ -202,7 +197,7 @@ All timestamps stored as ISO 8601 UTC strings (SQLite `TEXT`).
 - `request_no` TEXT NOT NULL UNIQUE
 - `student_id` INTEGER NOT NULL REFERENCES `users(id)`
 - `department_id` INTEGER NOT NULL REFERENCES `departments(id)` (snapshot at submit time)
-- `certificate_type` TEXT NOT NULL CHECK in the 14 certificate types listed above
+- `certificate_type` TEXT NOT NULL CHECK in the 9 certificate types listed above
 - `purpose` TEXT NOT NULL
 - `status` TEXT NOT NULL DEFAULT `SUBMITTED` CHECK in the 6 statuses
 - `qr_token` TEXT NOT NULL UNIQUE
@@ -351,6 +346,6 @@ All steps were built, then the workflow was updated on user request to the new h
 - **Security**: CSRF token in session, required as `_csrf` for all forms or `X-CSRF-Token` for scanner fetch; login session regeneration; `trust proxy = 1` and `COOKIE_SECURE=auto` so `Secure` cookie is set over the Cloudflare HTTPS tunnel while localhost HTTP still works; CSP `script-src 'self'` with all JS in `public/js`; parameterized queries; HOD department isolation and student ownership checks return 403/404 at the service layer.
 - **Password rotation**: `npm run rotate-demo-passwords` updates seeded accounts and writes `.demo-credentials.txt` (gitignored), used before exposing via tunnel.
 - **Tests**: `npm test` runs `tests/stage-rules.test.js`, `tests/reminders.test.js`, `tests/http-security.test.js` (50 tests) against temporary SQLite databases; all pass. README documents setup, demo accounts, walkthrough, reminders, tunnel and start-demo checklist.
-- **Certificate types expansion**: expanded from 3 to 14 types (added 10th/11th/12th, Diploma plus Consolidated Marksheet, Study, Attendance, Medium of Instruction, NOC, Internship and Duplicate; Conduct, Character, Migration and Provisional were removed on user request). `src/db/connection.js` automatically rebuilds an old `certificate_requests` table on startup to update its CHECK constraint while preserving all existing requests, history and foreign keys.
+- **Certificate types expansion**: expanded from 3 to 9 types (added 10th/11th/12th, Diploma, Attendance and Internship; Conduct, Character, Migration, Provisional, Consolidated Marksheet, Study, Medium of Instruction, NOC and Duplicate were removed on user request). `src/db/connection.js` automatically rebuilds an old `certificate_requests` table on startup to update its CHECK constraint while preserving all existing requests, history and foreign keys.
 - **Seed**: 8 departments (CSE, ECE, AIDS, CYBER, EEE, MECH, CYBER_CSE, ROBOT) and 15 accounts (admin, mentor, ad, dean, 8 HODs, 3 students). Because role/status CHECK constraints changed, delete old `data/certitrack.db*` and run `npm run seed`. Running `npm run seed` on an existing database only adds missing departments/accounts and never resets existing passwords.
 - **Vercel**: added `api/index.js`, `vercel.json`, `.vercelignore`; `src/db/seed.js` now exports `runSeed()`; `engines.node` set to `24.x`. On Vercel the DB lives in `/tmp/certitrack.db` and seeds default demo accounts on cold start (temporary data, no background cron; admin reminder button works). `PUBLIC_URL` falls back to the Vercel deployment domain when not set.

@@ -64,7 +64,7 @@ function migrateCertificateTypes(schemaSql) {
   const row = db
     .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'certificate_requests'")
     .get();
-  if (!row || !row.sql || row.sql.includes("'DUPLICATE_CERTIFICATE'")) return;
+  if (!row || !row.sql || row.sql.includes("'TENTH_CERTIFICATE'")) return;
 
   const createSql = extractCreateTableSql(schemaSql, 'certificate_requests').replace(
     'CREATE TABLE IF NOT EXISTS certificate_requests',
