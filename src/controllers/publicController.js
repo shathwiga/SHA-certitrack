@@ -44,13 +44,28 @@ const certificates = [
   },
   {
     code: 'TC',
-    title: 'Transfer Certificate',
+    title: 'Transfer Certificate (TC)',
     text: 'Issued when a student leaves the college or moves to another institution.',
   },
   {
     code: 'CC',
     title: 'Course Completion',
     text: 'Confirms that the student has successfully completed the course.',
+  },
+  {
+    code: '10+',
+    title: '10th, 11th & 12th Certificates',
+    text: '10th (SSLC), 11th Standard and 12th (HSC) certificates.',
+  },
+  {
+    code: 'DP',
+    title: 'Diploma Certificate',
+    text: 'Certificate request for diploma course students.',
+  },
+  {
+    code: 'OT',
+    title: 'More Certificates',
+    text: 'Conduct, Character, Migration, Provisional, Consolidated Marksheet, Study, Attendance, Medium of Instruction, NOC, Internship and Duplicate certificates.',
   },
 ];
 

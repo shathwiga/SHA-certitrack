@@ -40,6 +40,7 @@ SUBMITTED → MENTOR_APPROVED → HOD_APPROVED → AD_APPROVED → DEAN_APPROVED
 - Stage update + history insert + student notification happen in **one SQLite transaction**.
 - **Admin can never approve, reject or collect** — the service throws `403`, and the admin pages show read-only views only.
 - Scanning a QR as staff **does not change the status**; it records "File received at X desk" in the history and opens the review page.
+- **Certificate types (18)**: Bonafide, Transfer Certificate (TC), Course Completion, 10th (SSLC), 11th, 12th (HSC), Diploma, Conduct, Character, Migration, Provisional, Consolidated Marksheet, Study, Attendance, Medium of Instruction, No Objection Certificate (NOC), Internship and Duplicate Certificate.
 - **QR token**: `crypto.randomBytes(32).toString('base64url')` (43 random URL-safe characters), completely separate from the request ID/number. The QR encodes `${PUBLIC_URL}/scan/<token>`.
 - **Request number**: `CERT-YYYY-0001` (IST year).
 
@@ -139,7 +140,7 @@ npm.cmd start
 npm.cmd test
 ```
 
-The automated suite uses **temporary SQLite databases** (never your real `data/certitrack.db`) and runs **49 tests**:
+The automated suite uses **temporary SQLite databases** (never your real `data/certitrack.db`) and runs **50 tests**:
 
 - `tests/stage-rules.test.js` — request creation/token, student isolation, stage rules, skipped stages, double approval, HOD department isolation, mandatory rejection reasons, terminal states, Mentor collection rules, admin cannot approve, queues, scan receipts, public token lookup, admin counts/averages, stuck list, CSV escaping, IST formatting.
 - `tests/reminders.test.js` — reminder recipients per stage (Mentor / HOD / AD / Dean / Mentor for Ready), stage moves reset cooldown, 24-hour dedupe, terminal states never reminded, admins still reminded when a department has no HOD.
@@ -316,7 +317,7 @@ Then **restart the app** (`Ctrl+C`, then `npm.cmd start`). Why these settings ma
 
 ### Start-demo checklist
 
-- [ ] `npm.cmd test` passes (49/49).
+- [ ] `npm.cmd test` passes (50/50).
 - [ ] Database seeded and clean (`npm.cmd run seed` if needed).
 - [ ] `.env` has `PUBLIC_URL` = current tunnel URL, random `SESSION_SECRET`, `COOKIE_SECURE=auto`.
 - [ ] Demo passwords rotated (`npm.cmd run rotate-demo-passwords`) before exposing.

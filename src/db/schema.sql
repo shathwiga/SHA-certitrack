@@ -42,7 +42,26 @@ CREATE TABLE IF NOT EXISTS certificate_requests (
   -- Snapshot of the student's department when the request was submitted.
   department_id INTEGER NOT NULL REFERENCES departments(id),
   certificate_type TEXT NOT NULL CHECK (
-    certificate_type IN ('BONAFIDE', 'TRANSFER_CERTIFICATE', 'COURSE_COMPLETION')
+    certificate_type IN (
+      'BONAFIDE',
+      'TRANSFER_CERTIFICATE',
+      'COURSE_COMPLETION',
+      'TENTH_CERTIFICATE',
+      'ELEVENTH_CERTIFICATE',
+      'TWELFTH_CERTIFICATE',
+      'DIPLOMA_CERTIFICATE',
+      'CONDUCT_CERTIFICATE',
+      'CHARACTER_CERTIFICATE',
+      'MIGRATION_CERTIFICATE',
+      'PROVISIONAL_CERTIFICATE',
+      'CONSOLIDATED_MARKSHEET',
+      'STUDY_CERTIFICATE',
+      'ATTENDANCE_CERTIFICATE',
+      'MEDIUM_OF_INSTRUCTION',
+      'NO_OBJECTION_CERTIFICATE',
+      'INTERNSHIP_CERTIFICATE',
+      'DUPLICATE_CERTIFICATE'
+    )
   ),
   purpose TEXT NOT NULL CHECK (length(trim(purpose)) > 0),
   status TEXT NOT NULL DEFAULT 'SUBMITTED' CHECK (

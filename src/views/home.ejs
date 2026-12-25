@@ -100,10 +100,10 @@
       </div>
       <div class="col-md-4">
         <div class="ct-fact h-100">
-          <span class="ct-fact-num" aria-hidden="true">3</span>
+          <span class="ct-fact-num" aria-hidden="true">18</span>
           <div>
             <div class="ct-fact-title">Certificate types</div>
-            <div class="ct-fact-text">Bonafide, Transfer Certificate and Course Completion.</div>
+            <div class="ct-fact-text">Bonafide, TC, Course Completion, 10th/11th/12th, Diploma, Conduct, Migration and more.</div>
           </div>
         </div>
       </div>
@@ -161,17 +161,17 @@
   <div class="container">
     <div class="text-center mx-auto mb-5 ct-section-head">
       <span class="ct-kicker">What you can request</span>
-      <h2 class="fw-bold ct-section-title mb-2">Three certificate types</h2>
-      <p class="text-secondary mb-0">Each request follows the same transparent tracking flow.</p>
+      <h2 class="fw-bold ct-section-title mb-2">18 certificate types</h2>
+      <p class="text-secondary mb-0">Choose your certificate type in the request form. Each request follows the same transparent tracking flow.</p>
     </div>
 
     <div class="row g-4">
       <% const certTones = ['', 'is-teal', 'is-amber']; %>
       <% certificates.forEach((cert, index) => { %>
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-4">
           <div class="card ct-cert-card h-100">
             <div class="card-body p-4">
-              <span class="ct-cert-icon <%= certTones[index] || '' %>" aria-hidden="true"><%= cert.code %></span>
+              <span class="ct-cert-icon <%= certTones[index % certTones.length] || '' %>" aria-hidden="true"><%= cert.code %></span>
               <h3 class="h5 fw-bold mt-4 mb-2"><%= cert.title %></h3>
               <p class="text-secondary mb-0"><%= cert.text %></p>
             </div>

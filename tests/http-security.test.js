@@ -431,6 +431,11 @@ test('student submits a request, gets A4 QR slip, live timeline page and status 
   const newPage = await s.client.get('/student/requests/new');
   assert.equal(newPage.status, 200);
   assert.match(newPage.text, /New Certificate Request/);
+  assert.match(newPage.text, /10th Standard Certificate \(SSLC\)/);
+  assert.match(newPage.text, /11th Standard Certificate/);
+  assert.match(newPage.text, /12th Standard Certificate \(HSC\)/);
+  assert.match(newPage.text, /Diploma Certificate/);
+  assert.match(newPage.text, /Migration Certificate/);
 
   let res = await s.client.post('/student/requests', {
     _csrf: s.csrf,

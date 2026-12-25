@@ -23,6 +23,8 @@ const { formatIST } = require('../src/utils/time');
 const HttpError = require('../src/utils/httpError');
 const {
   ROLES,
+  CERTIFICATE_TYPES,
+  CERTIFICATE_TYPE_LABELS,
   STATUSES,
   HISTORY_ACTIONS,
   READY_MESSAGE,
@@ -122,6 +124,22 @@ test('student submission creates request no, secure random token and SUBMIT hist
   assert.equal(history[0].actor_id, A.student1.id);
   assert.equal(history[0].actor_role, ROLES.STUDENT);
   assert.ok(first.last_action_at);
+});
+
+test('all configured certificate types (including 10th, 11th, 12th and Diploma) can be submitted', () => {
+  const types = Object.values(CERTIFICATE_TYPES);
+  assert.ok(types.includes('TENTH_CERTIFICATE'));
+  assert.ok(types.includes('ELEVENTH_CERTIFICATE'));
+  assert.ok(types.includes('TWELFTH_CERTIFICATE'));
+  assert.ok(types.includes('DIPLOMA_CERTIFICATE'));
+  for (const type of types) {
+    const request = requestService.createRequest(A.student1, {
+      certificateType: type,
+      purpose: `Testing ${type}`,
+    });
+    assert.equal(request.certificate_type, type);
+    assert.ok(CERTIFICATE_TYPE_LABELS[type], `Missing label for ${type}`);
+  }
 });
 
 test('only students can create requests', () => {
