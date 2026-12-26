@@ -80,7 +80,9 @@ Open **http://localhost:3000**.
 | `COOKIE_SECURE` | `auto` | `auto` = session cookie gets `Secure` only when the request arrived over HTTPS. Works for both `http://localhost:3000` and an `https://*.trycloudflare.com` tunnel. Use `true` to force Secure, `false` to disable. |
 | `STUCK_DAYS` | `3` | Days without movement before a file counts as stuck |
 | `REMINDER_CRON` | `0 * * * *` | Cron schedule for the reminder job (default: hourly at minute 0; also runs once at server start) |
-| `DB_PATH` | `./data/certitrack.db` | Optional database file location |
+| `DB_PATH` | `./data/certitrack.db` | Optional local SQLite file location. If you set `DB_PATH`, the app always uses that local file (tests also set it). |
+| `TURSO_DATABASE_URL` | (optional) | Turso Cloud database URL, e.g. `libsql://your-db-name.turso.io`. When set (and `DB_PATH` is not set), all data is stored in Turso and survives restarts/cold starts. |
+| `TURSO_AUTH_TOKEN` | (optional) | Turso database auth token. Keep it secret; never commit it to GitHub. |
 
 > The server reads `.env` **only at startup**. After changing `.env`, stop the terminal (`Ctrl+C`) and start again.
 
@@ -221,32 +223,50 @@ Tip: use a phone/another browser profile or incognito window for the public page
 
 ---
 
-## 6. Host on Vercel (demo mode)
+## 6. Host on Vercel with permanent data (Turso Cloud)
 
-This project includes `api/index.js` and `vercel.json`, so it can be deployed on Vercel as a Node.js Function.
+This project includes `api/index.js`, `vercel.json` and a small Turso connection bridge (`src/db/tursoSync.js` + `src/db/tursoWorker.js`), so it can run on Vercel as a Node.js Function with **permanent** cloud storage.
 
-**Important — Vercel demo mode limits:**
-- Vercel's filesystem is read-only except `/tmp`, so the SQLite database file is created in `/tmp` on a cold start and seeded with the default demo accounts.
-- Requests, users and notifications are **temporary** — they can reset when Vercel recycles the function or you redeploy. For permanent data, use a hosted database (e.g. Turso/Postgres) instead of local SQLite.
-- The `node-cron` background job does not run on serverless. The admin **Run reminder check now** button still works.
-- Because the database is fresh on Vercel, login with the **default demo passwords** from section 3 (after `seed`), not the rotated local passwords in `.demo-credentials.txt`.
+**Why Turso?** Vercel's filesystem is read-only except `/tmp`, so a plain SQLite file there is temporary: new staff/student accounts vanish when Vercel recycles the function (causing random "not found" / 403 / 404 errors). Turso is a free hosted SQLite database (no credit card needed). When `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` are set, every request, user and notification is saved in Turso and stays there.
 
-### Deploy steps
+### Create the Turso database (one time)
+
+1. Open [turso.tech](https://turso.tech) → **Try Cloud free** → **Continue with GitHub** → Authorize.
+2. Click **Create Database**.
+   - Name: `sha-certitrack` (small letters and hyphens only; no spaces)
+   - Location: `aws-ap-south-1` (Mumbai, nearest region)
+   - Leave the experimental toggle off, then **Create Database**.
+3. Copy the **Database URL** (like `libsql://sha-certitrack-<name>.aws-ap-south-1.turso.io`).
+4. Open **Tokens** → **Create Token**:
+   - Expires: **Never**
+   - Authorization Level: **Read & Write**
+   - Click **Create Token** and copy it immediately (it is shown only once).
+
+### Deploy / configure steps
 
 1. Push the project to GitHub (see section 3 commands / repo setup).
 2. Open [vercel.com](https://vercel.com) → **Add New → Project** → import your GitHub repo.
 3. Framework Preset: **Other** (Vercel auto-detects the `api/` folder and `vercel.json`).
-4. Add Environment Variables (Project Settings → Environment Variables):
+4. Go to Project → **Settings → Environment Variables** and add:
    - `SESSION_SECRET` = any long random string
-   - `PUBLIC_URL` = `https://your-project-name.vercel.app` (optional — if omitted, the app uses Vercel's deployment URL automatically)
    - `COOKIE_SECURE` = `auto`
    - `STUCK_DAYS` = `3`
-5. Click **Deploy**. Open the `https://your-project-name.vercel.app` URL.
-6. Login with `admin@certitrack.test` / `Admin@12345` (or mentor/ad/dean/HOD/student demo accounts from the table in section 3).
+   - `TURSO_DATABASE_URL` = your `libsql://...` URL
+   - `TURSO_AUTH_TOKEN` = your token (keep secret!)
+   - `PUBLIC_URL` = `https://your-project-name.vercel.app` (optional — if omitted, the app uses Vercel's deployment URL automatically)
+5. Deploy, then open the `https://your-project-name.vercel.app` URL.
+6. On the first request with an empty database, the app creates all tables and adds the 15 demo accounts (default passwords from section 3). After that, all new staff, students, requests and notifications stay saved.
+7. Login with `admin@certitrack.test` / `Admin@12345` (or mentor/ad/dean/HOD/student demo accounts from the table in section 3).
 
-If you edit Environment Variables after deploying, click **Redeploy** so the new values are picked up.
+If you add or change Environment Variables after deploying, click **Redeploy** once so the new values are picked up.
 
-> Note: `api/index.js` also seeds the demo data when the `/tmp/certitrack.db` file is missing. The default demo accounts are for college demonstration only — don't use them for a real college deployment.
+> Local use: if `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` are in `.env` (and `DB_PATH` is not set), `npm start` also uses Turso. Remove them or set `DB_PATH=./data/certitrack.db` to use the local SQLite file instead. `npm test` always uses temporary local SQLite files.
+
+**Vercel notes:**
+- The `node-cron` background job does not run on serverless. The admin **Run reminder check now** button still works.
+- On Vercel with Turso, login with the **default demo passwords** (the Turso database starts fresh); local `.demo-credentials.txt` passwords belong to the local SQLite file only.
+- Without Turso env vars, the app falls back to a temporary `/tmp/certitrack.db`: things work for a demo, but new data resets on cold start/redeploy.
+- The default demo accounts are for college demonstration only — don't use them for a real college deployment.
 
 ---
 
@@ -340,7 +360,7 @@ SHA CertiTrack/
 ├─ package.json
 ├─ vercel.json                # Vercel function rewrite + bundled view/static files
 ├─ api/
-│  └─ index.js                # Vercel serverless entry (temp SQLite + cold-start seed)
+│  └─ index.js                # Vercel serverless entry (Turso when configured, else temp SQLite + cold-start seed)
 ├─ .env.example               # PORT, PUBLIC_URL, SESSION_SECRET, COOKIE_SECURE, STUCK_DAYS, REMINDER_CRON
 ├─ server.js                  # starts the server + reminder cron
 ├─ data/                      # SQLite DB (gitignored, created at startup)
@@ -362,7 +382,7 @@ SHA CertiTrack/
 └─ src/
    ├─ app.js                  # Express setup, security headers/CSP, session, routes, error handler
    ├─ config/                 # loadEnv, config, constants
-   ├─ db/                     # connection, schema.sql, seed.js, demoAccounts.js, rotateDemoPasswords.js
+   ├─ db/                     # connection (local SQLite or Turso), tursoSync/tursoWorker bridge, schema.sql, seed.js, demoAccounts.js, rotateDemoPasswords.js
    ├─ middleware/             # auth, csrf, viewLocals
    ├─ services/               # requestService (state machine), userService, notificationService, qrService, reminderService
    ├─ controllers/            # auth, public, student, staff, admin, notification
@@ -379,7 +399,8 @@ SHA CertiTrack/
 - **PowerShell `npm.ps1` blocked**: use `npm.cmd start`, `npm.cmd test`, etc., or use cmd.exe.
 - **Port already in use**: change `PORT` in `.env` and restart; update the tunnel command to the same port.
 - **Camera not opening**: camera requires `http://localhost` or HTTPS. Over the tunnel, allow camera permission in the browser prompt. Use manual entry as fallback.
-- **Session storage**: `express-session` uses a custom signed-cookie store (`src/middleware/sessionStore.js`) with only user id + flash message, so logins survive local restarts and Vercel cold starts. CSRF tokens live in a separate signed cookie. On Vercel the SQLite data is still temporary (`/tmp`), so new accounts/staff data can reset when the function cold-starts. Passwords and data remain in SQLite locally.
+- **Session storage**: `express-session` uses a custom signed-cookie store (`src/middleware/sessionStore.js`) with only user id + flash message, so logins survive local restarts and Vercel cold starts. CSRF tokens live in a separate signed cookie. With `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` set, all users/requests/notifications are permanent in Turso Cloud. Without Turso env vars, Vercel falls back to temporary `/tmp/certitrack.db` and new staff/students can reset on cold start. Locally, data stays in `data/certitrack.db` (or Turso if configured in `.env`).
+- **Turso bridge**: `src/db/tursoSync.js` runs `@libsql/client` inside a worker thread (`src/db/tursoWorker.js`) and waits synchronously, so the rest of the app keeps its simple `db.prepare(...).get/all/run` code. `DB_PATH` set explicitly always wins and uses local SQLite (tests rely on this).
 - **Reminder check at startup**: `[reminder:startup] stuck=.. reminded=..` is printed when the server starts. `runReminderCheck` uses `last_action_at <= now - STUCK_DAYS days` and skips files reminded within the last 24 hours (`last_reminded_at > now - 24h`). Stage moves clear `last_reminded_at`, so a file that moves to a new desk can be reminded again after it becomes stuck at that new desk.
 - **`node:sqlite` warning**: `ExperimentalWarning` is hidden by `--disable-warning=ExperimentalWarning` in the npm scripts.
 - **Tests never touch real data**: each test file sets `DB_PATH` to its own temporary folder before loading the DB connection.

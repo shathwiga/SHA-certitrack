@@ -1,24 +1,47 @@
-// SQLite connection using Node's built-in node:sqlite module.
-// No extra database package is needed.
+// Database connection.
+//
+// - Normal / local runs use Node's built-in node:sqlite (no server needed).
+// - When TURSO_DATABASE_URL + TURSO_AUTH_TOKEN are set (and DB_PATH is not set),
+//   the app talks to Turso Cloud instead, so data survives Vercel cold starts.
+//   src/db/tursoSync.js gives Turso the same simple synchronous API as node:sqlite.
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
-const DB_PATH = process.env.DB_PATH
-  ? path.resolve(ROOT_DIR, process.env.DB_PATH)
-  : path.join(DATA_DIR, 'certitrack.db');
 
-// Make sure the data folder exists before SQLite tries to create the file.
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+// Explicit DB_PATH always means a local SQLite file (tests rely on this).
+const USE_TURSO = Boolean(process.env.TURSO_DATABASE_URL) && !process.env.DB_PATH;
 
-const db = new DatabaseSync(DB_PATH);
+let db;
+let DB_PATH;
+let CONNECTION_LABEL;
 
-// Foreign keys are OFF by default in SQLite, so turn them ON for this connection.
-db.exec('PRAGMA foreign_keys = ON;');
-db.exec('PRAGMA journal_mode = WAL;');
+if (USE_TURSO) {
+  const { createTursoSyncDb } = require('./tursoSync');
+  db = createTursoSyncDb({
+    url: process.env.TURSO_DATABASE_URL,
+    authToken: process.env.TURSO_AUTH_TOKEN || '',
+  });
+  DB_PATH = process.env.TURSO_DATABASE_URL;
+  CONNECTION_LABEL = `Turso Cloud (${process.env.TURSO_DATABASE_URL})`;
+} else {
+  const { DatabaseSync } = require('node:sqlite');
+  DB_PATH = process.env.DB_PATH
+    ? path.resolve(ROOT_DIR, process.env.DB_PATH)
+    : path.join(DATA_DIR, 'certitrack.db');
+
+  // Make sure the data folder exists before SQLite tries to create the file.
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
+  db = new DatabaseSync(DB_PATH);
+
+  // Foreign keys are OFF by default in SQLite, so turn them ON for this connection.
+  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA journal_mode = WAL;');
+  CONNECTION_LABEL = `SQLite file (${DB_PATH})`;
+}
 
 // Columns in certificate_requests, in table order. Used when rebuilding an old
 // table so existing requests are copied safely.
@@ -112,4 +135,4 @@ function initializeDatabase() {
   return db;
 }
 
-module.exports = { db, DB_PATH, initializeDatabase };
+module.exports = { db, DB_PATH, CONNECTION_LABEL, USE_TURSO, initializeDatabase };

@@ -16,6 +16,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "bcryptjs": "^3.0.3",
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.4",
